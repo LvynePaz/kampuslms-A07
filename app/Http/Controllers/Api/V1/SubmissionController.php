@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Events\SubmissionGraded;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\GradeResource;
 use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
@@ -22,6 +22,12 @@ class SubmissionController extends Controller
         $assignment = Assignment::with('course')->findOrFail($assignmentId);
         $user = $request->user();
         Gate::authorize('submit', $assignment);
+
+        if (! $assignment->allow_late && now()->gt($assignment->due_at)) {
+            return response()->json([
+                'message' => 'Batas waktu pengumpulan tugas telah berakhir dan tugas ini tidak menerima pengumpulan terlambat.',
+            ], 422);
+        }
 
         $data = $request->validate([
             'file' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:10240'],

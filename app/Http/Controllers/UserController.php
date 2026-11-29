@@ -15,14 +15,11 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $users = User::query()
-            ->when($request->filled('q'), fn ($query) =>
-                $query->where(fn ($sub) =>
-                    $sub->where('name', 'like', '%' . $request->q . '%')
-                        ->orWhere('email', 'like', '%' . $request->q . '%')
-                        ->orWhere('nim_nip', 'like', '%' . $request->q . '%')
-                ))
-            ->when($request->filled('role'), fn ($query) =>
-                $query->where('role', $request->role))
+            ->when($request->filled('q'), fn ($query) => $query->where(fn ($sub) => $sub->where('name', 'like', '%'.$request->q.'%')
+                ->orWhere('email', 'like', '%'.$request->q.'%')
+                ->orWhere('nim_nip', 'like', '%'.$request->q.'%')
+            ))
+            ->when($request->filled('role'), fn ($query) => $query->where('role', $request->role))
             ->latest()
             ->paginate(15)
             ->withQueryString(); // filter tetap bertahan saat berpindah halaman
@@ -65,8 +62,8 @@ class UserController extends Controller
         $validated = $request->validated();
 
         $user->fill([
-            'name'    => $validated['name'],
-            'email'   => $validated['email'],
+            'name' => $validated['name'],
+            'email' => $validated['email'],
             'nim_nip' => $validated['nim_nip'] ?? null,
         ]);
 
@@ -85,6 +82,12 @@ class UserController extends Controller
     public function destroy(Request $request, User $user): RedirectResponse
     {
         abort_if($user->id === $request->user()->id, 403, 'Anda tidak dapat menghapus akun Anda sendiri.');
+
+        if ($user->taughtCourses()->exists()) {
+            return back()->withErrors([
+                'user' => 'Dosen yang masih mengampu mata kuliah tidak dapat dihapus.',
+            ]);
+        }
 
         $user->delete();
 

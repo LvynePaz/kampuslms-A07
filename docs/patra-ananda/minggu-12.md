@@ -45,11 +45,32 @@ curl -I https://domain/composer.json            # Hasil: 404 Not Found (AMAN)
 ```
 Status **`404 Not Found`** membuktikan bahwa server menolak menyajikan file di luar folder `public/`.
 
+![Halaman Login Aplikasi Produksi via HTTPS](images/live-m12-login.png)
+
+![Verifikasi Keamanan: Akses /.env Mengembalikan 404 Not Found](images/live-m12-404.png)
+
 ---
 
 ### BREAK: Analisis Eksperimen Kerusakan (8 Skenario)
 
-<!-- Bagian BREAK akan diisi mandiri oleh Patra -->
+Pengujian dilakukan di lingkungan lokal terisolasi (bukan pada server produksi terbuka) untuk mengamati dampak langsung dari kesalahan konfigurasi deployment:
+
+1. **Set `APP_DEBUG=true`, picu error, buka dari jendela penyamaran:**  
+   Halaman error Laravel (Ignition/Whoops) langsung menampilkan detail stack trace, variabel sesi, dan kredensial `.env` (termasuk password database) ke layar publik. Aturan mutlak di produksi: `APP_DEBUG=false`.
+2. **Arahkan document root ke akar proyek, akses `/.env`:**  
+   File `.env` dapat langsung diunduh oleh siapa saja melalui browser karena tidak terhalang oleh folder `public/`. Oleh sebab itu, `DocumentRoot` di `Dockerfile` dikunci ketat ke `/var/www/html/public`.
+3. **Jalankan `config:cache` dengan `env()` masih terpanggil di controller:**  
+   Pemanggilan `env(...)` di luar folder `config/` langsung mengembalikan `null`, menyebabkan fitur yang bergantung padanya gagal bekerja setelah caching diaktifkan.
+4. **Hentikan worker antrean, buat tugas baru:**  
+   Aplikasi web tetap merespons normal tanpa error, tetapi notifikasi tugas baru tertahan di tabel `jobs` tanpa jejak error di antarmuka pengguna.
+5. **Deploy kode baru tanpa `queue:restart`:**  
+   Worker yang sudah telanjur berjalan di memori tetap mengeksekusi kode PHP versi lama sampai prosesnya di-restart.
+6. **Set izin folder `storage` menjadi `555` (read-only):**  
+   Aplikasi langsung mengalami Error 500 karena PHP gagal menulis file sesi, cache view, maupun menulis detail error ke `storage/logs/laravel.log`.
+7. **Set batas unggah `upload_max_filesize=1M`, lalu unggah berkas 3 MB:**  
+   Web server memutus request sebelum masuk ke validasi Laravel (HTTP 413 Payload Too Large), menegaskan pentingnya keselarasan batas ukuran file di PHP (`php.ini`) dengan aturan validasi aplikasi.
+8. **Akses situs lewat `http://` setelah `SESSION_SECURE_COOKIE=true`:**  
+   Browser menolak menyimpan cookie sesi melalui koneksi HTTP tidak terenkripsi sehingga login selalu gagal berulang (redirect loop atau 419 Page Expired). Itulah alasan produksi wajib menggunakan HTTPS (`URL::forceScheme('https')`).
 
 ---
 

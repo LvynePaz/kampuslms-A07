@@ -405,7 +405,7 @@
                                         </h3>
 
                                         <div class="task-week-meta">
-                                            <span>Deadline: <strong>{{ $asg->due_at?->format('d M Y, H:i') ?? '-' }}</strong></span>
+                                            <span>Tenggat: <strong>{{ $asg->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}</strong></span>
                                             <span>Skor Maksimum: <strong>{{ $asg->max_score }} Poin</strong></span>
                                             @if ($currentUserRole === 'dosen')
                                                 <span>Pengumpulan: <strong>{{ $asg->submissions->count() }} Mahasiswa</strong></span>

@@ -15,9 +15,13 @@ class GradingFeatureTest extends TestCase
     use RefreshDatabase;
 
     private User $lecturer;
+
     private User $student;
+
     private Course $course;
+
     private Assignment $assignment;
+
     private Submission $submission;
 
     protected function setUp(): void
@@ -33,20 +37,20 @@ class GradingFeatureTest extends TestCase
         $this->course->students()->attach($this->student->id);
 
         $this->assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
-            'max_score'  => 100,
-            'status'     => 'published',
-            'due_at'     => now()->addDays(3),
+            'course_id' => $this->course->id,
+            'max_score' => 100,
+            'status' => 'published',
+            'due_at' => now()->addDays(3),
         ]);
 
         $this->submission = Submission::create([
             'assignment_id' => $this->assignment->id,
-            'user_id'       => $this->student->id,
-            'file_path'     => 'submissions/test.pdf',
+            'user_id' => $this->student->id,
+            'file_path' => 'submissions/test.pdf',
             'original_name' => 'jawaban_tugas.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
     }
 
@@ -55,22 +59,22 @@ class GradingFeatureTest extends TestCase
         // 1. Dosen memberi nilai pertama kali
         $response = $this->actingAs($this->lecturer)
             ->post(route('dosen.submissions.grades.store', $this->submission), [
-                'score'    => 85.5,
+                'score' => 85.5,
                 'feedback' => 'Penjelasan sudah baik.',
             ]);
 
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('grades', [
             'submission_id' => $this->submission->id,
-            'score'         => 85.5,
-            'feedback'      => 'Penjelasan sudah baik.',
-            'graded_by'     => $this->lecturer->id,
+            'score' => 85.5,
+            'feedback' => 'Penjelasan sudah baik.',
+            'graded_by' => $this->lecturer->id,
         ]);
 
         // 2. Dosen memperbarui nilai (idempotent: tidak menumpuk baris baru)
         $response2 = $this->actingAs($this->lecturer)
             ->post(route('dosen.submissions.grades.store', $this->submission), [
-                'score'    => 95.0,
+                'score' => 95.0,
                 'feedback' => 'Setelah revisi, jawaban sempurna.',
             ]);
 
@@ -78,8 +82,8 @@ class GradingFeatureTest extends TestCase
         $this->assertEquals(1, Grade::where('submission_id', $this->submission->id)->count());
         $this->assertDatabaseHas('grades', [
             'submission_id' => $this->submission->id,
-            'score'         => 95.0,
-            'feedback'      => 'Setelah revisi, jawaban sempurna.',
+            'score' => 95.0,
+            'feedback' => 'Setelah revisi, jawaban sempurna.',
         ]);
     }
 
@@ -89,7 +93,7 @@ class GradingFeatureTest extends TestCase
 
         $response = $this->actingAs($otherLecturer)
             ->post(route('dosen.submissions.grades.store', $this->submission), [
-                'score'    => 80,
+                'score' => 80,
                 'feedback' => 'Bukan dosen kelas ini.',
             ]);
 
@@ -100,7 +104,7 @@ class GradingFeatureTest extends TestCase
     {
         $response = $this->actingAs($this->student)
             ->post(route('dosen.submissions.grades.store', $this->submission), [
-                'score'    => 100,
+                'score' => 100,
                 'feedback' => 'Mencoba menilai sendiri.',
             ]);
 
@@ -111,7 +115,7 @@ class GradingFeatureTest extends TestCase
     {
         $response = $this->actingAs($this->lecturer)
             ->post(route('dosen.submissions.grades.store', $this->submission), [
-                'score'    => 120, // melebih max_score (100)
+                'score' => 120, // melebih max_score (100)
                 'feedback' => 'Nilai terlalu tinggi',
             ]);
 
@@ -122,10 +126,10 @@ class GradingFeatureTest extends TestCase
     {
         Grade::create([
             'submission_id' => $this->submission->id,
-            'graded_by'     => $this->lecturer->id,
-            'score'         => 92.5,
-            'feedback'      => 'Sangat memuaskan.',
-            'graded_at'     => now(),
+            'graded_by' => $this->lecturer->id,
+            'score' => 92.5,
+            'feedback' => 'Sangat memuaskan.',
+            'graded_at' => now(),
         ]);
 
         $response = $this->actingAs($this->student)
@@ -141,10 +145,10 @@ class GradingFeatureTest extends TestCase
     {
         Grade::create([
             'submission_id' => $this->submission->id,
-            'graded_by'     => $this->lecturer->id,
-            'score'         => 88.0,
-            'feedback'      => 'Bagus',
-            'graded_at'     => now(),
+            'graded_by' => $this->lecturer->id,
+            'score' => 88.0,
+            'feedback' => 'Bagus',
+            'graded_at' => now(),
         ]);
 
         $response = $this->actingAs($this->lecturer)
@@ -160,10 +164,10 @@ class GradingFeatureTest extends TestCase
     {
         Grade::create([
             'submission_id' => $this->submission->id,
-            'graded_by'     => $this->lecturer->id,
-            'score'         => 90.0,
-            'feedback'      => 'Mantap',
-            'graded_at'     => now(),
+            'graded_by' => $this->lecturer->id,
+            'score' => 90.0,
+            'feedback' => 'Mantap',
+            'graded_at' => now(),
         ]);
 
         $response = $this->actingAs($this->student)

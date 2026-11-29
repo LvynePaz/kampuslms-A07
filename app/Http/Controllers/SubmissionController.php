@@ -8,7 +8,7 @@ use App\Models\Submission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class SubmissionController extends Controller
 {
@@ -49,14 +49,14 @@ class SubmissionController extends Controller
         Submission::updateOrCreate(
             [
                 'assignment_id' => $assignment->id,
-                'user_id'       => $request->user()->id,
+                'user_id' => $request->user()->id,
             ],
             [
-                'file_path'     => $path,
+                'file_path' => $path,
                 'original_name' => $file->getClientOriginalName(),
-                'file_size'     => $file->getSize(),
-                'submitted_at'  => now(),
-                'is_late'       => now()->gt($assignment->due_at),
+                'file_size' => $file->getSize(),
+                'submitted_at' => now(),
+                'is_late' => now()->gt($assignment->due_at),
             ]
         );
 
@@ -68,7 +68,7 @@ class SubmissionController extends Controller
      * Unduh submission: hanya pemiliknya, dosen pengampu, dan admin.
      * Mencegah IDOR via Policy dan memastikan berkas privat tidak dapat diakses langsung.
      */
-    public function download(Submission $submission): \Symfony\Component\HttpFoundation\Response
+    public function download(Submission $submission): Response
     {
         // 1. Otorisasi lewat Policy (hanya pemilik, dosen pengampu, atau admin)
         Gate::authorize('view', $submission);

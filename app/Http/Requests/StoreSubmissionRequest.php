@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Assignment;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSubmissionRequest extends FormRequest
@@ -13,7 +14,7 @@ class StoreSubmissionRequest extends FormRequest
     {
         $assignment = $this->route('assignment');
 
-        return $assignment instanceof \App\Models\Assignment
+        return $assignment instanceof Assignment
             ? ($this->user()?->can('submit', $assignment) ?? false)
             : ($this->user()?->role === 'mahasiswa');
     }
@@ -34,9 +35,9 @@ class StoreSubmissionRequest extends FormRequest
     {
         return [
             'file.required' => 'Berkas pengumpulan tugas wajib diunggah.',
-            'file.file'     => 'Berkas yang diunggah harus berupa file yang valid.',
-            'file.mimes'    => 'Format berkas hanya boleh berupa PDF, DOC, atau DOCX.',
-            'file.max'      => 'Ukuran berkas maksimal adalah 5 MB (5120 KB).',
+            'file.file' => 'Berkas yang diunggah harus berupa file yang valid.',
+            'file.mimes' => 'Format berkas hanya boleh berupa PDF, DOC, atau DOCX.',
+            'file.max' => 'Ukuran berkas maksimal adalah 5 MB (5120 KB).',
         ];
     }
 }
