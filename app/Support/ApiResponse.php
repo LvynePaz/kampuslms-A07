@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ApiResponse
 {
     /**
-     * @param class-string<JsonResource> $resource
+     * @param  class-string<JsonResource>  $resource
      */
     public static function collection(LengthAwarePaginator $paginator, string $resource): JsonResponse
     {

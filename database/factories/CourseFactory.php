@@ -10,7 +10,7 @@ class CourseFactory extends Factory
     public function definition(): array
     {
         return [
-            'code' => 'SI' . fake()->unique()->numerify('#######'),
+            'code' => 'SI'.fake()->unique()->numerify('#######'),
             'name' => fake()->sentence(3),
             'description' => fake()->paragraph(),
             'sks' => fake()->numberBetween(2, 4),

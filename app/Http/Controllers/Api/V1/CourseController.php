@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AssignmentResource;
 use App\Http\Resources\CourseResource;
+use App\Http\Resources\MaterialResource;
 use App\Models\Course;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -48,7 +50,7 @@ class CourseController extends Controller
 
         $materials = $course->materials()->with('uploader')->orderBy('id')->paginate(15);
 
-        return ApiResponse::collection($materials, \App\Http\Resources\MaterialResource::class);
+        return ApiResponse::collection($materials, MaterialResource::class);
     }
 
     public function assignments(Request $request, int $id): JsonResponse
@@ -71,6 +73,6 @@ class CourseController extends Controller
 
         $assignments = $query->orderByDesc('due_at')->paginate(15);
 
-        return ApiResponse::collection($assignments, \App\Http\Resources\AssignmentResource::class);
+        return ApiResponse::collection($assignments, AssignmentResource::class);
     }
 }

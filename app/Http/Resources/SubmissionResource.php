@@ -18,8 +18,8 @@ class SubmissionResource extends JsonResource
             'file_size_human' => $this->file_size === null
                 ? null
                 : ((int) $this->file_size >= 1024 * 1024
-                    ? number_format($this->file_size / (1024 * 1024), 1) . ' MB'
-                    : number_format($this->file_size / 1024, 1) . ' KB'),
+                    ? number_format($this->file_size / (1024 * 1024), 1).' MB'
+                    : number_format($this->file_size / 1024, 1).' KB'),
             'note' => $this->note,
             'submitted_at' => $this->submitted_at,
             'is_late' => $this->is_late,

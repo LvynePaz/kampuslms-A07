@@ -40,7 +40,7 @@ class NotificationController extends Controller
 
     /**
      * Tandai sebuah notifikasi telah dibaca.
-     * 
+     *
      * Anti-IDOR:
      * Pencarian dilakukan ketat melalui relasi $request->user()->notifications()->findOrFail($id).
      * Jika pengguna mencoba mengakses ID notifikasi milik orang lain,

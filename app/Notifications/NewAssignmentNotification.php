@@ -10,9 +10,7 @@ class NewAssignmentNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 
     public function via(object $notifiable): array
     {

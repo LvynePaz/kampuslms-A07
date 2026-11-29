@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Material;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -30,14 +29,15 @@ class MaterialController extends Controller
 
         $user = $request->user();
         $routePrefix = ($user?->role === 'dosen') ? 'dosen.' : 'mahasiswa.';
-        return redirect()->route($routePrefix . 'courses.show', $course);
+
+        return redirect()->route($routePrefix.'courses.show', $course);
     }
 
     public function show(Request $request, Material $material)
     {
-        //validasi apakah user bisa mengakses materi ini menggunakan Gate
+        // validasi apakah user bisa mengakses materi ini menggunakan Gate
         Gate::authorize('view', $material);
-    
+
         if ($request->wantsJson()) {
             return response()->json($material->only([
                 'id',
@@ -51,6 +51,7 @@ class MaterialController extends Controller
         }
 
         $course = $material->course;
+
         return view('materials.show', compact('course', 'material'));
     }
 
@@ -68,17 +69,17 @@ class MaterialController extends Controller
         $course = $material->course;
 
         $validated = $request->validate([
-            'title'         => ['required', 'string', 'max:255'],
-            'type'          => ['required', 'in:file,link'],
-            'description'   => ['nullable', 'string'],
-            'external_url'  => ['nullable', 'string', 'max:500'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'in:file,link'],
+            'description' => ['nullable', 'string'],
+            'external_url' => ['nullable', 'string', 'max:500'],
             'material_file' => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'],
         ], [
-            'title.required'      => 'Judul materi wajib diisi.',
-            'type.required'       => 'Tipe materi wajib dipilih.',
-            'material_file.file'  => 'Berkas yang diunggah harus berupa file yang valid.',
+            'title.required' => 'Judul materi wajib diisi.',
+            'type.required' => 'Tipe materi wajib dipilih.',
+            'material_file.file' => 'Berkas yang diunggah harus berupa file yang valid.',
             'material_file.mimes' => 'Berkas materi harus berformat PDF, PPTX, atau DOCX.',
-            'material_file.max'   => 'Ukuran berkas materi maksimal adalah 20MB.',
+            'material_file.max' => 'Ukuran berkas materi maksimal adalah 20MB.',
         ]);
 
         if ($validated['type'] === 'link' && empty($validated['external_url'])) {
@@ -99,18 +100,18 @@ class MaterialController extends Controller
             $file = $request->file('material_file');
             // Simpan pada disk privat ('local' yang berakar di storage/app/private)
             $path = $file->store('materials', 'local');
-            $validated['file_path']     = $path;
+            $validated['file_path'] = $path;
             $validated['original_name'] = $file->getClientOriginalName();
-            $validated['file_size']     = $file->getSize();
-            $validated['mime_type']     = $file->getMimeType();
-            $validated['type']          = 'file';
+            $validated['file_size'] = $file->getSize();
+            $validated['mime_type'] = $file->getMimeType();
+            $validated['type'] = 'file';
         }
 
         // Normalisasi URL jika diisi
-        if (!empty($validated['external_url'])) {
+        if (! empty($validated['external_url'])) {
             $url = trim($validated['external_url']);
-            if (!preg_match('~^https?://~i', $url)) {
-                $url = 'https://' . $url;
+            if (! preg_match('~^https?://~i', $url)) {
+                $url = 'https://'.$url;
             }
             $validated['external_url'] = $url;
         }
@@ -136,20 +137,20 @@ class MaterialController extends Controller
         Gate::authorize('update', $course);
 
         $validated = $request->validate([
-            'title'         => ['required', 'string', 'max:255'],
-            'type'          => ['required', 'in:file,link'],
-            'description'   => ['nullable', 'string'],
-            'external_url'  => ['nullable', 'string', 'max:500'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'in:file,link'],
+            'description' => ['nullable', 'string'],
+            'external_url' => ['nullable', 'string', 'max:500'],
             'material_file' => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'],
         ], [
-            'title.required'      => 'Judul materi wajib diisi.',
-            'type.required'       => 'Tipe materi wajib dipilih.',
-            'material_file.file'  => 'Berkas yang diunggah harus berupa file yang valid.',
+            'title.required' => 'Judul materi wajib diisi.',
+            'type.required' => 'Tipe materi wajib dipilih.',
+            'material_file.file' => 'Berkas yang diunggah harus berupa file yang valid.',
             'material_file.mimes' => 'Berkas materi harus berformat PDF, PPTX, atau DOCX.',
-            'material_file.max'   => 'Ukuran berkas materi maksimal adalah 20MB.',
+            'material_file.max' => 'Ukuran berkas materi maksimal adalah 20MB.',
         ]);
 
-        if ($validated['type'] === 'file' && !$request->hasFile('material_file') && empty($validated['external_url'])) {
+        if ($validated['type'] === 'file' && ! $request->hasFile('material_file') && empty($validated['external_url'])) {
             return back()->withErrors(['material_file' => 'Berkas materi (PDF/PPTX/DOCX) wajib diunggah untuk materi bertipe berkas.'])->withInput();
         }
 
@@ -164,18 +165,18 @@ class MaterialController extends Controller
             $file = $request->file('material_file');
             // Simpan pada disk privat ('local' yang berakar di storage/app/private)
             $path = $file->store('materials', 'local');
-            $validated['file_path']     = $path;
+            $validated['file_path'] = $path;
             $validated['original_name'] = $file->getClientOriginalName();
-            $validated['file_size']     = $file->getSize();
-            $validated['mime_type']     = $file->getMimeType();
-            $validated['type']          = 'file';
+            $validated['file_size'] = $file->getSize();
+            $validated['mime_type'] = $file->getMimeType();
+            $validated['type'] = 'file';
         }
 
         // Normalisasi URL jika diisi
-        if (!empty($validated['external_url'])) {
+        if (! empty($validated['external_url'])) {
             $url = trim($validated['external_url']);
-            if (!preg_match('~^https?://~i', $url)) {
-                $url = 'https://' . $url;
+            if (! preg_match('~^https?://~i', $url)) {
+                $url = 'https://'.$url;
             }
             $validated['external_url'] = $url;
         }
@@ -212,17 +213,17 @@ class MaterialController extends Controller
         // 3. Data dummy seeder (file fisik di storage belum di-generate)
         if ($material->file_path) {
             $dummyContent = "====================================================\n"
-                . "DOKUMEN MATERI PERKULIAHAN RESMI (UNDUHAN PRIVAT)\n"
-                . "====================================================\n\n"
-                . "Mata Kuliah : " . $material->course->name . " (" . $material->course->code . ")\n"
-                . "Judul Materi: " . $material->title . "\n"
-                . "Dosen       : " . ($material->course->lecturer?->name ?? 'Dosen Pengampu') . "\n\n"
-                . "Deskripsi   :\n" . ($material->description ?: 'Silabus dan panduan materi perkuliahan.') . "\n\n"
-                . "====================================================\n"
-                . "KampusLMS - Kelompok A07\n";
+                ."DOKUMEN MATERI PERKULIAHAN RESMI (UNDUHAN PRIVAT)\n"
+                ."====================================================\n\n"
+                .'Mata Kuliah : '.$material->course->name.' ('.$material->course->code.")\n"
+                .'Judul Materi: '.$material->title."\n"
+                .'Dosen       : '.($material->course->lecturer?->name ?? 'Dosen Pengampu')."\n\n"
+                ."Deskripsi   :\n".($material->description ?: 'Silabus dan panduan materi perkuliahan.')."\n\n"
+                ."====================================================\n"
+                ."KampusLMS - Kelompok A07\n";
 
             $ext = pathinfo($filename, PATHINFO_EXTENSION);
-            $downloadName = $ext ? $filename : ($filename . '.txt');
+            $downloadName = $ext ? $filename : ($filename.'.txt');
 
             return response()->streamDownload(function () use ($dummyContent) {
                 echo $dummyContent;
@@ -232,9 +233,10 @@ class MaterialController extends Controller
         // 5. Tautan URL eksternal
         if ($material->external_url) {
             $url = $material->external_url;
-            if (!preg_match('~^(?:f|ht)tps?://~i', $url)) {
-                $url = 'https://' . $url;
+            if (! preg_match('~^(?:f|ht)tps?://~i', $url)) {
+                $url = 'https://'.$url;
             }
+
             return redirect()->away($url);
         }
 
@@ -272,26 +274,26 @@ class MaterialController extends Controller
         if ($material->file_path) {
             $filename = $material->original_name ?: basename($material->file_path);
             $dummyContent = "====================================================\n"
-                . "DOKUMEN MATERI PERKULIAHAN RESMI\n"
-                . "====================================================\n\n"
-                . "Mata Kuliah : " . $material->course->name . " (" . $material->course->code . ")\n"
-                . "Judul Materi: " . $material->title . "\n"
-                . "Dosen       : " . ($material->course->lecturer?->name ?? 'Dosen Pengampu') . "\n\n"
-                . "Deskripsi   :\n" . ($material->description ?: 'Silabus dan panduan materi perkuliahan.') . "\n\n"
-                . "====================================================\n"
-                . "KampusLMS - Kelompok A07\n";
+                ."DOKUMEN MATERI PERKULIAHAN RESMI\n"
+                ."====================================================\n\n"
+                .'Mata Kuliah : '.$material->course->name.' ('.$material->course->code.")\n"
+                .'Judul Materi: '.$material->title."\n"
+                .'Dosen       : '.($material->course->lecturer?->name ?? 'Dosen Pengampu')."\n\n"
+                ."Deskripsi   :\n".($material->description ?: 'Silabus dan panduan materi perkuliahan.')."\n\n"
+                ."====================================================\n"
+                ."KampusLMS - Kelompok A07\n";
 
             return response($dummyContent, 200, [
-                'Content-Type'        => 'text/plain; charset=utf-8',
-                'Content-Disposition' => 'inline; filename="' . pathinfo($filename, PATHINFO_FILENAME) . '.txt"',
+                'Content-Type' => 'text/plain; charset=utf-8',
+                'Content-Disposition' => 'inline; filename="'.pathinfo($filename, PATHINFO_FILENAME).'.txt"',
             ]);
         }
 
         // 5. URL seeder kampuslms.test (hostname dummy)
         if ($material->external_url && str_contains($material->external_url, 'kampuslms.test')) {
-            $content = "Materi Perkuliahan: " . $material->title . "\n\n"
-                . "Mata Kuliah: " . $material->course->name . " (" . $material->course->code . ")\n"
-                . "Petunjuk   : " . ($material->description ?: 'Materi perkuliahan tersedia secara daring.') . "\n";
+            $content = 'Materi Perkuliahan: '.$material->title."\n\n"
+                .'Mata Kuliah: '.$material->course->name.' ('.$material->course->code.")\n"
+                .'Petunjuk   : '.($material->description ?: 'Materi perkuliahan tersedia secara daring.')."\n";
 
             return response($content, 200, [
                 'Content-Type' => 'text/plain; charset=utf-8',
@@ -301,9 +303,10 @@ class MaterialController extends Controller
         // 6. Tautan URL web eksternal lainnya
         if ($material->external_url) {
             $url = $material->external_url;
-            if (!preg_match('~^(?:f|ht)tps?://~i', $url)) {
-                $url = 'https://' . $url;
+            if (! preg_match('~^(?:f|ht)tps?://~i', $url)) {
+                $url = 'https://'.$url;
             }
+
             return redirect()->away($url);
         }
 

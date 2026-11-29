@@ -8,7 +8,6 @@ use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Milestone4BuildTest extends TestCase
@@ -51,7 +50,7 @@ class Milestone4BuildTest extends TestCase
 
         $this->assertEmpty(
             $envCalls,
-            'Ditemukan fungsi env() di luar folder config: ' . implode(', ', $envCalls)
+            'Ditemukan fungsi env() di luar folder config: '.implode(', ', $envCalls)
         );
     }
 
@@ -67,8 +66,8 @@ class Milestone4BuildTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/dummy-tugas.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/dummy-tugas.pdf',
         ]);
 
         $response = $this->get(route('submissions.download', $submission));
@@ -90,8 +89,8 @@ class Milestone4BuildTest extends TestCase
 
         $submissionMhs1 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student1->id,
-            'file_path'     => 'submissions/tugas-mhs1.pdf',
+            'user_id' => $student1->id,
+            'file_path' => 'submissions/tugas-mhs1.pdf',
         ]);
 
         // Mahasiswa 2 mencoba mengunduh tugas Mahasiswa 1
@@ -122,4 +121,3 @@ class Milestone4BuildTest extends TestCase
         $this->assertEquals('local', $disk, 'Default filesystem disk wajib "local" (storage privat), bukan public!');
     }
 }
-

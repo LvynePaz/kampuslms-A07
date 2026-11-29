@@ -12,6 +12,7 @@ class NotificationFeatureTest extends TestCase
     use RefreshDatabase;
 
     private User $userA;
+
     private User $userB;
 
     protected function setUp(): void
@@ -35,13 +36,13 @@ class NotificationFeatureTest extends TestCase
         $id = (string) Str::uuid();
 
         $user->notifications()->create([
-            'id'      => $id,
-            'type'    => 'App\Notifications\NewAssignmentNotification',
-            'data'    => array_merge([
-                'title'       => 'Tugas Baru: Proyek M3',
-                'message'     => 'Dosen mengunggah tugas baru pada Pemrograman Web.',
+            'id' => $id,
+            'type' => 'App\Notifications\NewAssignmentNotification',
+            'data' => array_merge([
+                'title' => 'Tugas Baru: Proyek M3',
+                'message' => 'Dosen mengunggah tugas baru pada Pemrograman Web.',
                 'course_name' => 'Pemrograman Web',
-                'url'         => '/courses/1/assignments/1',
+                'url' => '/courses/1/assignments/1',
             ], $data),
             'read_at' => $isRead ? now() : null,
         ]);

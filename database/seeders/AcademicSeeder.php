@@ -15,7 +15,7 @@ class AcademicSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Dosen 
+        // 1. Dosen
         $dosenDemo = User::where('email', 'dosen@kampuslms.test')->first();
 
         $lecturersData = [
@@ -62,7 +62,7 @@ class AcademicSeeder extends Seeder
             $lecturers[] = $lecturer;
         }
 
-        // 2. Mahasiswa 35 mahasiswa 1 nya akun demo 
+        // 2. Mahasiswa 35 mahasiswa 1 nya akun demo
         $mahasiswaDemo = User::where('email', 'mahasiswa@kampuslms.test')->first();
 
         $students = [];
@@ -104,8 +104,8 @@ class AcademicSeeder extends Seeder
         ];
 
         foreach ($studentNames as $idx => $name) {
-            $nim = '102410' . str_pad($idx + 1, 2, '0', STR_PAD_LEFT);
-            $email = 'mhs' . str_pad($idx + 1, 2, '0', STR_PAD_LEFT) . '@kampuslms.test';
+            $nim = '102410'.str_pad($idx + 1, 2, '0', STR_PAD_LEFT);
+            $email = 'mhs'.str_pad($idx + 1, 2, '0', STR_PAD_LEFT).'@kampuslms.test';
 
             $student = User::firstOrNew(['email' => $email]);
             $student->name = $name;
@@ -148,7 +148,7 @@ class AcademicSeeder extends Seeder
                 'name' => 'Kecerdasan Bisnis A',
                 'description' => 'Membahas teknik ekstraksi data, data warehousing, OLAP, dashboarding, dan analisis data untuk mendukung pengambilan keputusan bisnis.',
                 'sks' => 3,
-                'lecturer_id' => $lecturers[4]->id, // pak Arif 
+                'lecturer_id' => $lecturers[4]->id, // pak Arif
                 'status' => 'active',
             ],
             [
@@ -156,7 +156,7 @@ class AcademicSeeder extends Seeder
                 'name' => 'Perencanaan Keberlangsungan Bisnis B',
                 'description' => 'Mempelajari Business Impact Analysis (BIA), mitigasi risiko bencana TI, Disaster Recovery Planning (DRP), dan Business Continuity Plan (BCP).',
                 'sks' => 3,
-                'lecturer_id' => $lecturers[5]->id, // pak Deny 
+                'lecturer_id' => $lecturers[5]->id, // pak Deny
                 'status' => 'active',
             ],
             [
@@ -209,14 +209,14 @@ class AcademicSeeder extends Seeder
             Material::firstOrCreate(
                 [
                     'course_id' => $course->id,
-                    'title' => 'Kontrak Perkuliahan & RPS ' . $course->name,
+                    'title' => 'Kontrak Perkuliahan & RPS '.$course->name,
                 ],
                 [
                     'uploaded_by' => $course->lecturer_id,
                     'description' => 'Silabus dan panduan perkuliahan selama 1 semester.',
                     'type' => 'file',
-                    'file_path' => 'materials/' . strtolower($course->code) . '-rps.pdf',
-                    'original_name' => 'RPS-' . $course->code . '.pdf',
+                    'file_path' => 'materials/'.strtolower($course->code).'-rps.pdf',
+                    'original_name' => 'RPS-'.$course->code.'.pdf',
                     'file_size' => 524288,
                     'mime_type' => 'application/pdf',
                 ]
@@ -225,13 +225,13 @@ class AcademicSeeder extends Seeder
             Material::firstOrCreate(
                 [
                     'course_id' => $course->id,
-                    'title' => 'Pengenalan dan Konsep Dasar ' . $course->name,
+                    'title' => 'Pengenalan dan Konsep Dasar '.$course->name,
                 ],
                 [
                     'uploaded_by' => $course->lecturer_id,
                     'description' => 'Materi pengantar modul minggu ke-1.',
                     'type' => 'link',
-                    'external_url' => 'https://kampuslms.test/materials/' . strtolower($course->code) . '/materi-1',
+                    'external_url' => 'https://kampuslms.test/materials/'.strtolower($course->code).'/materi-1',
                 ]
             );
         }
@@ -327,8 +327,8 @@ class AcademicSeeder extends Seeder
                         'user_id' => $student->id,
                     ],
                     [
-                        'file_path' => 'submissions/' . strtolower($course->code) . '-' . $student->id . '.pdf',
-                        'original_name' => 'Tugas-' . str_replace(' ', '_', $student->name) . '.pdf',
+                        'file_path' => 'submissions/'.strtolower($course->code).'-'.$student->id.'.pdf',
+                        'original_name' => 'Tugas-'.str_replace(' ', '_', $student->name).'.pdf',
                         'file_size' => rand(150000, 2500000),
                         'note' => rand(0, 1) ? 'Berikut lampiran tugas saya, terima kasih.' : null,
                         'submitted_at' => $submittedAt,

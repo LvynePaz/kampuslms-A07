@@ -16,10 +16,15 @@ class SubmissionSecurityTest extends TestCase
     use RefreshDatabase;
 
     private User $dosen;
+
     private User $student1;
+
     private User $student2;
+
     private User $admin;
+
     private Course $course;
+
     private Assignment $assignment;
 
     protected function setUp(): void
@@ -36,11 +41,11 @@ class SubmissionSecurityTest extends TestCase
         $this->course->students()->attach([$this->student1->id, $this->student2->id]);
 
         $this->assignment = Assignment::factory()->create([
-            'course_id'   => $this->course->id,
-            'created_by'  => $this->dosen->id,
-            'status'      => 'published',
-            'due_at'      => now()->addDays(3),
-            'allow_late'  => true,
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'status' => 'published',
+            'due_at' => now()->addDays(3),
+            'allow_late' => true,
         ]);
     }
 
@@ -58,9 +63,9 @@ class SubmissionSecurityTest extends TestCase
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $this->assignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
             'original_name' => 'jawaban-tugas.pdf',
-            'is_late'       => false,
+            'is_late' => false,
         ]);
 
         $submission = Submission::where('user_id', $this->student1->id)->first();
@@ -84,11 +89,11 @@ class SubmissionSecurityTest extends TestCase
     {
         // Ubah deadline ke masa lalu
         $pastAssignment = Assignment::factory()->create([
-            'course_id'   => $this->course->id,
-            'created_by'  => $this->dosen->id,
-            'status'      => 'published',
-            'due_at'      => now()->subDay(),
-            'allow_late'  => true,
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'status' => 'published',
+            'due_at' => now()->subDay(),
+            'allow_late' => true,
         ]);
 
         $file = UploadedFile::fake()->create('tugas-terlambat.pdf', 300, 'application/pdf');
@@ -123,11 +128,11 @@ class SubmissionSecurityTest extends TestCase
     public function test_submission_rejected_when_past_due_and_allow_late_is_false(): void
     {
         $strictAssignment = Assignment::factory()->create([
-            'course_id'   => $this->course->id,
-            'created_by'  => $this->dosen->id,
-            'status'      => 'published',
-            'due_at'      => now()->subDay(),
-            'allow_late'  => false,
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'status' => 'published',
+            'due_at' => now()->subDay(),
+            'allow_late' => false,
         ]);
 
         $file = UploadedFile::fake()->create('tugas.pdf', 300, 'application/pdf');
@@ -140,7 +145,7 @@ class SubmissionSecurityTest extends TestCase
         $response->assertSessionHasErrors('file');
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $strictAssignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
         ]);
         $this->assertSame([], Storage::disk('local')->allFiles());
     }

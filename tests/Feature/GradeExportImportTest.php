@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
-use App\Models\GradeExport;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,8 +16,11 @@ class GradeExportImportTest extends TestCase
     use RefreshDatabase;
 
     private User $lecturer;
+
     private User $student;
+
     private Course $course;
+
     private Assignment $assignment;
 
     protected function setUp(): void
@@ -27,22 +29,22 @@ class GradeExportImportTest extends TestCase
 
         $this->lecturer = User::factory()->create(['role' => 'dosen']);
         $this->student = User::factory()->create([
-            'role'    => 'mahasiswa',
+            'role' => 'mahasiswa',
             'nim_nip' => '10241099',
-            'email'   => 'mahasiswa.test@kampuslms.test',
+            'email' => 'mahasiswa.test@kampuslms.test',
         ]);
 
         $this->course = Course::factory()->create([
             'lecturer_id' => $this->lecturer->id,
-            'code'        => 'SI2514099',
-            'name'        => 'Pemrograman Web Lanjut',
+            'code' => 'SI2514099',
+            'name' => 'Pemrograman Web Lanjut',
         ]);
         $this->course->students()->attach($this->student->id);
 
         $this->assignment = Assignment::factory()->create([
             'course_id' => $this->course->id,
             'max_score' => 100,
-            'title'     => 'Tugas 1',
+            'title' => 'Tugas 1',
         ]);
     }
 
@@ -58,15 +60,15 @@ class GradeExportImportTest extends TestCase
         // Pastikan tercatat di tabel baru grade_exports (Fitur Diferensiasi No. 8)
         $this->assertDatabaseHas('grade_exports', [
             'course_id' => $this->course->id,
-            'user_id'   => $this->lecturer->id,
-            'type'      => 'export',
+            'user_id' => $this->lecturer->id,
+            'type' => 'export',
         ]);
     }
 
     public function test_lecturer_can_import_grades_from_csv(): void
     {
         $csvContent = "NIM,Nilai,Feedback\n"
-                    . "10241099,92.5,Tugas sangat baik dan rapi\n";
+                    ."10241099,92.5,Tugas sangat baik dan rapi\n";
 
         $file = UploadedFile::fake()->createWithContent('nilai_tugas.csv', $csvContent);
 
@@ -85,15 +87,15 @@ class GradeExportImportTest extends TestCase
         $this->assertNotNull($submission);
         $this->assertDatabaseHas('grades', [
             'submission_id' => $submission->id,
-            'score'         => 92.5,
-            'feedback'      => 'Tugas sangat baik dan rapi',
+            'score' => 92.5,
+            'feedback' => 'Tugas sangat baik dan rapi',
         ]);
 
         // Pastikan tercatat di tabel baru grade_exports
         $this->assertDatabaseHas('grade_exports', [
             'course_id' => $this->course->id,
-            'user_id'   => $this->lecturer->id,
-            'type'      => 'import',
+            'user_id' => $this->lecturer->id,
+            'type' => 'import',
             'row_count' => 1,
         ]);
     }
@@ -114,4 +116,3 @@ class GradeExportImportTest extends TestCase
         $importResponse->assertForbidden();
     }
 }
-

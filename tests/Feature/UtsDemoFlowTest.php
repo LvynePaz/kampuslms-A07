@@ -20,11 +20,11 @@ class UtsDemoFlowTest extends TestCase
 
         // Skenario a: Admin membuat mata kuliah, menugaskan dosen, dan mendaftarkan mahasiswa
         $response = $this->actingAs($admin)->post(route('admin.courses.store'), [
-            'code'        => 'SI2514099',
-            'name'        => 'Pemrograman Web Lanjut',
-            'sks'         => 3,
+            'code' => 'SI2514099',
+            'name' => 'Pemrograman Web Lanjut',
+            'sks' => 3,
             'lecturer_id' => $lecturer->id,
-            'status'      => 'active',
+            'status' => 'active',
             'description' => 'Kelas praktikum lanjutan',
             'student_ids' => [$student->id],
         ]);
@@ -51,29 +51,29 @@ class UtsDemoFlowTest extends TestCase
 
         // Dosen membuat materi dan tugas
         $matResponse = $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'        => 'Materi 1 - Konsep REST API',
-            'type'         => 'link',
+            'title' => 'Materi 1 - Konsep REST API',
+            'type' => 'link',
             'external_url' => 'https://example.com/slide1',
-            'description'  => 'Slide materi pertemuan pertama',
+            'description' => 'Slide materi pertemuan pertama',
         ]);
         $matResponse->assertRedirect(route('dosen.courses.show', $course));
         $this->assertDatabaseHas('materials', [
-            'course_id'   => $course->id,
-            'title'       => 'Materi 1 - Konsep REST API',
+            'course_id' => $course->id,
+            'title' => 'Materi 1 - Konsep REST API',
             'uploaded_by' => $lecturer->id,
         ]);
 
         $asgResponse = $this->actingAs($lecturer)->post(route('dosen.courses.assignments.store', $course), [
-            'title'        => 'Tugas 1 - Implementasi Controller',
+            'title' => 'Tugas 1 - Implementasi Controller',
             'instructions' => 'Kumpulkan sebelum batas waktu',
-            'due_at'       => now()->addDays(7)->toDateTimeString(),
-            'max_score'    => 100,
-            'status'       => 'published',
+            'due_at' => now()->addDays(7)->toDateTimeString(),
+            'max_score' => 100,
+            'status' => 'published',
         ]);
         $asgResponse->assertRedirect(route('dosen.courses.show', $course));
         $this->assertDatabaseHas('assignments', [
-            'course_id'  => $course->id,
-            'title'      => 'Tugas 1 - Implementasi Controller',
+            'course_id' => $course->id,
+            'title' => 'Tugas 1 - Implementasi Controller',
             'created_by' => $lecturer->id,
         ]);
         $assignment = $course->assignments()->first();
@@ -120,15 +120,15 @@ class UtsDemoFlowTest extends TestCase
         $editMatPage->assertSee('Materi 1 - Konsep REST API');
 
         $updateMatResponse = $this->actingAs($lecturer)->put(route('dosen.materials.update', $material), [
-            'title'        => 'Materi 1 - Revisi Arsitektur RESTful API',
-            'type'         => 'link',
+            'title' => 'Materi 1 - Revisi Arsitektur RESTful API',
+            'type' => 'link',
             'external_url' => 'https://example.com/slide1-revisi',
-            'description'  => 'Slide materi telah direvisi oleh dosen pengampu',
+            'description' => 'Slide materi telah direvisi oleh dosen pengampu',
         ]);
         $updateMatResponse->assertRedirect(route('dosen.courses.show', $course));
         $this->assertDatabaseHas('materials', [
-            'id'           => $material->id,
-            'title'        => 'Materi 1 - Revisi Arsitektur RESTful API',
+            'id' => $material->id,
+            'title' => 'Materi 1 - Revisi Arsitektur RESTful API',
             'external_url' => 'https://example.com/slide1-revisi',
         ]);
 
@@ -148,7 +148,7 @@ class UtsDemoFlowTest extends TestCase
         $this->actingAs($otherLecturer)->get(route('dosen.materials.edit', $material))->assertForbidden();
         $this->actingAs($otherLecturer)->put(route('dosen.materials.update', $material), [
             'title' => 'Materi Bajakan',
-            'type'  => 'link',
+            'type' => 'link',
         ])->assertForbidden();
         $this->actingAs($otherLecturer)->delete(route('dosen.materials.destroy', $material))->assertForbidden();
         $this->actingAs($student)->get(route('dosen.materials.edit', $material))->assertForbidden();
@@ -166,15 +166,15 @@ class UtsDemoFlowTest extends TestCase
         $editAsgPage->assertSee('Edit Tugas Perkuliahan');
 
         $updateAsgResponse = $this->actingAs($lecturer)->put(route('dosen.assignments.update', $assignment), [
-            'title'        => 'Tugas 1 - Revisi Implementasi Controller',
+            'title' => 'Tugas 1 - Revisi Implementasi Controller',
             'instructions' => 'Instruksi telah diperbarui oleh dosen pengampu',
-            'due_at'       => now()->addDays(10)->toDateTimeString(),
-            'max_score'    => 95,
-            'status'       => 'published',
+            'due_at' => now()->addDays(10)->toDateTimeString(),
+            'max_score' => 95,
+            'status' => 'published',
         ]);
         $updateAsgResponse->assertRedirect(route('dosen.courses.show', $course));
         $this->assertDatabaseHas('assignments', [
-            'id'    => $assignment->id,
+            'id' => $assignment->id,
             'title' => 'Tugas 1 - Revisi Implementasi Controller',
             'max_score' => 95,
         ]);

@@ -11,7 +11,5 @@ class AssignmentPublished
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Assignment $assignment)
-    {
-    }
+    public function __construct(public Assignment $assignment) {}
 }
