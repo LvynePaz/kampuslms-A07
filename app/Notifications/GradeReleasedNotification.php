@@ -19,9 +19,13 @@ class GradeReleasedNotification extends Notification
 
     public function toDatabase(object $notifiable): array
     {
+        if (! $this->submission->relationLoaded('assignment')) {
+            $this->submission->load('assignment');
+        }
+
         return [
             'submission_id' => $this->submission->id,
-            'title' => $this->submission->assignment->title,
+            'title' => $this->submission->assignment?->title,
         ];
     }
 }
