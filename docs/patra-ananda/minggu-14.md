@@ -52,6 +52,8 @@
 4. **Pembaruan Matriks Keamanan (`docs/keamanan.md`):**
    - Melengkapi kolom **Test Pembukti** pada 12 baris titik rawan IDOR yang menghubungkan endpoint ke nama berkas test pembuktiannya.
 
+![Bukti Halaman Error 404 Produksi dan Verifikasi Keamanan](images/live-m12-404.png)
+
 ---
 
 ## 14.4 Evaluasi Checkpoint Minggu 14

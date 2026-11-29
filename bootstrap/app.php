@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
-use App\Providers\EventServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,9 +11,6 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 // ini ngurus routing, nyambungin url ke controller
 return Application::configure(basePath: dirname(__DIR__))
-    ->withProviders([
-        EventServiceProvider::class,
-    ])
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',

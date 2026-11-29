@@ -259,6 +259,34 @@ class NotificationEventIntegrationTest extends TestCase
         Event::assertNotDispatched(SubmissionGraded::class);
     }
 
+    public function test_publishing_assignment_sends_single_notification_per_student_without_duplication(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id);
+
+        $this->actingAs($lecturer)
+            ->post(route('dosen.courses.assignments.store', $course), $this->webAssignmentPayload('published'))
+            ->assertRedirect(route('dosen.courses.show', $course));
+
+        $this->assertSame(1, $student->notifications()->count());
+    }
+
+    public function test_grading_submission_sends_single_notification_without_duplication(): void
+    {
+        [$lecturer, $submission] = $this->makeGradingFixture();
+
+        $this->actingAs($lecturer)
+            ->post(route('dosen.submissions.grades.store', $submission), [
+                'score' => 92,
+                'feedback' => 'Mantap',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame(1, $submission->student->notifications()->count());
+    }
+
     private function webAssignmentPayload(string $status): array
     {
         return [
