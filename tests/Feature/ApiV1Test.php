@@ -128,4 +128,45 @@ class ApiV1Test extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withToken($token)->getJson('/api/v1/me')->assertUnauthorized();
     }
+
+    public function test_api_submission_is_rejected_after_deadline_when_allow_late_is_false(): void
+    {
+        Storage::fake('local');
+
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id);
+        $assignment = Assignment::factory()->past()->create([
+            'course_id' => $course->id,
+            'created_by' => $lecturer->id,
+            'allow_late' => false,
+        ]);
+
+        $this->actingAs($student)
+            ->postJson("/api/v1/assignments/{$assignment->id}/submissions", [
+                'file' => UploadedFile::fake()->create('late.pdf', 100, 'application/pdf'),
+            ])
+            ->assertUnprocessable();
+    }
+
+    public function test_student_cannot_submit_to_draft_assignment_via_api(): void
+    {
+        Storage::fake('local');
+
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id);
+        $assignment = Assignment::factory()->draft()->create([
+            'course_id' => $course->id,
+            'created_by' => $lecturer->id,
+        ]);
+
+        $this->actingAs($student)
+            ->postJson("/api/v1/assignments/{$assignment->id}/submissions", [
+                'file' => UploadedFile::fake()->create('draft.pdf', 100, 'application/pdf'),
+            ])
+            ->assertForbidden();
+    }
 }

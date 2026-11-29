@@ -155,7 +155,7 @@
             <h1>{{ $material->title }}</h1>
             <div class="meta">
                 <span>Dosen: {{ $course->lecturer?->name ?? 'Dosen Pengampu' }}</span>
-                <span>Diunggah: {{ $material->created_at?->format('d M Y, H:i') ?? '-' }}</span>
+                <span>Diunggah: {{ $material->created_at?->translatedFormat('d M Y, H:i') ?? '-' }}</span>
             </div>
         </div>
 

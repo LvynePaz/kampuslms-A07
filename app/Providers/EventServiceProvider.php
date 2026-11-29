@@ -24,4 +24,3 @@ class EventServiceProvider extends ServiceProvider
         //
     }
 }
-

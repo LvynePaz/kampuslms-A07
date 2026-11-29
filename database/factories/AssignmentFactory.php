@@ -12,7 +12,7 @@ class AssignmentFactory extends Factory
         return [
             'course_id' => Course::factory(),
             'created_by' => fn (array $attrs) => Course::find($attrs['course_id'])->lecturer_id,
-            'title' => 'Tugas ' . fake()->words(2, true),
+            'title' => 'Tugas '.fake()->words(2, true),
             'instructions' => fake()->paragraph(),
             'due_at' => fake()->dateTimeBetween('-2 weeks', '+2 weeks'),
             'max_score' => 100,

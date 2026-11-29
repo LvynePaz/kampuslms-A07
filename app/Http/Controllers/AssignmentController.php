@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Events\AssignmentPublished;
 use App\Models\Assignment;
 use App\Models\Course;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -36,13 +35,14 @@ class AssignmentController extends Controller
 
         $user = $request->user();
         $routePrefix = ($user?->role === 'dosen') ? 'dosen.' : 'mahasiswa.';
-        return redirect()->route($routePrefix . 'courses.show', $course);
+
+        return redirect()->route($routePrefix.'courses.show', $course);
     }
 
     public function show(Request $request, Assignment $assignment)
     {
 
-        //validasi apakah user bisa mengakses tugas ini menggunakan Gate
+        // validasi apakah user bisa mengakses tugas ini menggunakan Gate
         Gate::authorize('view', $assignment);
 
         $course = $assignment->course;
@@ -88,8 +88,7 @@ class AssignmentController extends Controller
 
         if ($search = $request->input('search')) {
             $search = strtolower($search);
-            $students = $students->filter(fn ($s) => 
-                str_contains(strtolower($s->name), $search) || 
+            $students = $students->filter(fn ($s) => str_contains(strtolower($s->name), $search) ||
                 str_contains(strtolower($s->nim_nip ?? ''), $search)
             );
         }
@@ -121,14 +120,14 @@ class AssignmentController extends Controller
         Gate::authorize('update', $course);
 
         $validated = $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at'       => ['required', 'date'],
-            'max_score'    => ['required', 'integer', 'between:1,100'],
-            'status'       => ['required', 'in:draft,published'],
+            'due_at' => ['required', 'date'],
+            'max_score' => ['required', 'integer', 'between:1,100'],
+            'status' => ['required', 'in:draft,published'],
         ], [
-            'title.required'     => 'Judul tugas wajib diisi.',
-            'due_at.required'    => 'Batas waktu pengumpulan wajib diisi.',
+            'title.required' => 'Judul tugas wajib diisi.',
+            'due_at.required' => 'Batas waktu pengumpulan wajib diisi.',
             'max_score.required' => 'Nilai maksimal wajib diisi.',
         ]);
 
@@ -159,14 +158,14 @@ class AssignmentController extends Controller
         $course = $assignment->course;
 
         $validated = $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at'       => ['required', 'date'],
-            'max_score'    => ['required', 'integer', 'between:1,100'],
-            'status'       => ['required', 'in:draft,published'],
+            'due_at' => ['required', 'date'],
+            'max_score' => ['required', 'integer', 'between:1,100'],
+            'status' => ['required', 'in:draft,published'],
         ], [
-            'title.required'     => 'Judul tugas wajib diisi.',
-            'due_at.required'    => 'Batas waktu pengumpulan wajib diisi.',
+            'title.required' => 'Judul tugas wajib diisi.',
+            'due_at.required' => 'Batas waktu pengumpulan wajib diisi.',
             'max_score.required' => 'Nilai maksimal wajib diisi.',
         ]);
 
@@ -188,10 +187,6 @@ class AssignmentController extends Controller
         $course = $assignment->course;
 
         DB::transaction(function () use ($assignment) {
-            $assignment->submissions()->select('id', 'file_path')->get()->each(function ($submission) {
-                $submission->delete();
-            });
-
             $assignment->delete();
         });
 

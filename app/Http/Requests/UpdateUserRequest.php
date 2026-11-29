@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,18 +22,18 @@ class UpdateUserRequest extends FormRequest
      * Password bersifat nullable (opsional) saat update — jika dikosongkan,
      * password lama dipertahankan di controller.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name'    => ['required', 'string', 'max:255'],
-            'email'   => ['required', 'email', 'max:255',
-                          Rule::unique('users', 'email')->ignore($this->route('user'))],
-            'password'=> ['nullable', 'string', 'min:8'],
-            'role'    => ['required', 'in:admin,dosen,mahasiswa'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255',
+                Rule::unique('users', 'email')->ignore($this->route('user'))],
+            'password' => ['nullable', 'string', 'min:8'],
+            'role' => ['required', 'in:admin,dosen,mahasiswa'],
             'nim_nip' => ['nullable', 'string', 'max:50',
-                          Rule::unique('users', 'nim_nip')->ignore($this->route('user'))],
+                Rule::unique('users', 'nim_nip')->ignore($this->route('user'))],
         ];
     }
 
@@ -42,15 +43,14 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'  => 'Nama lengkap wajib diisi.',
+            'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
-            'email.email'    => 'Format email tidak valid.',
-            'email.unique'   => 'Email ini sudah digunakan oleh akun lain.',
-            'password.min'   => 'Kata sandi minimal 8 karakter.',
-            'role.required'  => 'Role akses wajib dipilih.',
-            'role.in'        => 'Role hanya boleh: admin, dosen, atau mahasiswa.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'role.required' => 'Role akses wajib dipilih.',
+            'role.in' => 'Role hanya boleh: admin, dosen, atau mahasiswa.',
             'nim_nip.unique' => 'NIM/NIP ini sudah terdaftar di sistem.',
         ];
     }
 }
-

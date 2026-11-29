@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Events\AssignmentPublished;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\AssignmentResource;
 use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
@@ -76,10 +76,6 @@ class AssignmentController extends Controller
         Gate::authorize('delete', $assignment);
 
         DB::transaction(function () use ($assignment) {
-            $assignment->submissions()->get()->each(function ($submission) {
-                $submission->delete();
-            });
-
             $assignment->delete();
         });
 

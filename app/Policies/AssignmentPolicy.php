@@ -42,6 +42,7 @@ class AssignmentPolicy
     public function submit(User $user, Assignment $assignment): bool
     {
         return $user->role === 'mahasiswa'
+            && $assignment->status === 'published'
             && $assignment->course->students()->whereKey($user->id)->exists();
     }
 }

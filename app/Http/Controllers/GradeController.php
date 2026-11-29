@@ -31,14 +31,14 @@ class GradeController extends Controller
         $maxScore = (float) $submission->assignment->max_score;
 
         $validated = $request->validate([
-            'score'    => ['required', 'numeric', 'min:0', "max:{$maxScore}"],
+            'score' => ['required', 'numeric', 'min:0', "max:{$maxScore}"],
             'feedback' => ['nullable', 'string', 'max:2000'],
         ], [
             'score.required' => 'Nilai tugas wajib diisi.',
-            'score.numeric'  => 'Nilai tugas harus berupa angka.',
-            'score.min'      => 'Nilai tugas tidak boleh kurang dari 0.',
-            'score.max'      => "Nilai tugas tidak boleh melebihi nilai maksimal ({$maxScore}).",
-            'feedback.max'   => 'Catatan feedback maksimal 2000 karakter.',
+            'score.numeric' => 'Nilai tugas harus berupa angka.',
+            'score.min' => 'Nilai tugas tidak boleh kurang dari 0.',
+            'score.max' => "Nilai tugas tidak boleh melebihi nilai maksimal ({$maxScore}).",
+            'feedback.max' => 'Catatan feedback maksimal 2000 karakter.',
         ]);
 
         // Idempotent: hindari tabrakan unique composite pada submission_id
@@ -46,8 +46,8 @@ class GradeController extends Controller
             ['submission_id' => $submission->id],
             [
                 'graded_by' => $request->user()->id,
-                'score'     => $validated['score'],
-                'feedback'  => $validated['feedback'] ?? null,
+                'score' => $validated['score'],
+                'feedback' => $validated['feedback'] ?? null,
                 'graded_at' => now(),
             ]
         );
@@ -71,7 +71,7 @@ class GradeController extends Controller
         $course->load([
             'lecturer:id,name',
             'assignments' => fn ($query) => $query->select('id', 'course_id', 'title', 'max_score', 'due_at')->orderBy('due_at'),
-            'students'    => fn ($query) => $query->select('users.id', 'users.name', 'users.nim_nip')->orderBy('name'),
+            'students' => fn ($query) => $query->select('users.id', 'users.name', 'users.nim_nip')->orderBy('name'),
         ]);
 
         // Pluck ID tugas langsung dari koleksi memori tanpa query SQL tambahan
@@ -126,7 +126,7 @@ class GradeController extends Controller
         // Optimisasi M11: Muat data terarah tanpa query ganda
         $course->load([
             'assignments' => fn ($query) => $query->select('id', 'course_id', 'title', 'max_score', 'due_at')->orderBy('due_at'),
-            'students'    => fn ($query) => $query->select('users.id', 'users.name', 'users.nim_nip', 'users.email')->orderBy('name'),
+            'students' => fn ($query) => $query->select('users.id', 'users.name', 'users.nim_nip', 'users.email')->orderBy('name'),
         ]);
 
         $assignmentIds = $course->assignments->pluck('id');
@@ -138,23 +138,23 @@ class GradeController extends Controller
         ]);
 
         $safeCode = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $course->code);
-        $filename = 'rekap_nilai_' . $safeCode . '_' . date('Ymd_His') . '.csv';
+        $filename = 'rekap_nilai_'.$safeCode.'_'.date('Ymd_His').'.csv';
 
         // Catat riwayat ekspor ke tabel baru (Fitur Diferensiasi No. 8)
         GradeExport::create([
-            'course_id'    => $course->id,
-            'user_id'      => auth()->id(),
-            'type'         => 'export',
-            'filename'     => $filename,
-            'row_count'    => $course->students->count(),
+            'course_id' => $course->id,
+            'user_id' => auth()->id(),
+            'type' => 'export',
+            'filename' => $filename,
+            'row_count' => $course->students->count(),
         ]);
 
         $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ];
 
         $callback = function () use ($course) {
@@ -165,7 +165,7 @@ class GradeController extends Controller
             // Baris Header Kolom
             $headerRow = ['No', 'NIM', 'Nama Mahasiswa', 'Email'];
             foreach ($course->assignments as $asg) {
-                $headerRow[] = $asg->title . ' (Maks ' . $asg->max_score . ')';
+                $headerRow[] = $asg->title.' (Maks '.$asg->max_score.')';
             }
             $headerRow[] = 'Rata-rata';
             fputcsv($output, $headerRow);
@@ -220,8 +220,8 @@ class GradeController extends Controller
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ], [
             'csv_file.required' => 'Berkas CSV nilai wajib diunggah.',
-            'csv_file.mimes'    => 'Berkas harus berupa file CSV berekstensi .csv.',
-            'csv_file.max'      => 'Ukuran berkas CSV maksimal 2 MB.',
+            'csv_file.mimes' => 'Berkas harus berupa file CSV berekstensi .csv.',
+            'csv_file.max' => 'Ukuran berkas CSV maksimal 2 MB.',
         ]);
 
         $file = $request->file('csv_file');
@@ -265,11 +265,11 @@ class GradeController extends Controller
             $submission = Submission::firstOrCreate(
                 ['assignment_id' => $assignment->id, 'user_id' => $student->id],
                 [
-                    'file_path'     => 'submissions/imported.txt',
+                    'file_path' => 'submissions/imported.txt',
                     'original_name' => 'imported_via_csv.txt',
-                    'file_size'     => 0,
-                    'submitted_at'  => now(),
-                    'is_late'       => false,
+                    'file_size' => 0,
+                    'submitted_at' => now(),
+                    'is_late' => false,
                 ]
             );
 
@@ -278,8 +278,8 @@ class GradeController extends Controller
                 ['submission_id' => $submission->id],
                 [
                     'graded_by' => auth()->id(),
-                    'score'     => min($score, (float) $assignment->max_score),
-                    'feedback'  => $feedback,
+                    'score' => min($score, (float) $assignment->max_score),
+                    'feedback' => $feedback,
                     'graded_at' => now(),
                 ]
             );
@@ -292,9 +292,9 @@ class GradeController extends Controller
         // Catat riwayat impor ke tabel baru (Fitur Diferensiasi No. 8)
         GradeExport::create([
             'course_id' => $assignment->course_id,
-            'user_id'   => auth()->id(),
-            'type'      => 'import',
-            'filename'  => $file->getClientOriginalName(),
+            'user_id' => auth()->id(),
+            'type' => 'import',
+            'filename' => $file->getClientOriginalName(),
             'row_count' => $importedCount,
         ]);
 

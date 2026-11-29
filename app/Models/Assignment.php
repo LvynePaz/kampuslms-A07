@@ -31,6 +31,15 @@ class Assignment extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Assignment $assignment) {
+            $assignment->submissions()->select('id', 'file_path')->get()->each(function ($submission) {
+                $submission->delete();
+            });
+        });
+    }
+
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);

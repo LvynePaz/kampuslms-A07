@@ -54,8 +54,8 @@ class Material extends Model
         $bytes = (int) $this->file_size;
 
         return $bytes >= 1024 * 1024
-            ? number_format($bytes / (1024 * 1024), 1) . ' MB'
-            : number_format($bytes / 1024, 1) . ' KB';
+            ? number_format($bytes / (1024 * 1024), 1).' MB'
+            : number_format($bytes / 1024, 1).' KB';
     }
 
     public function course(): BelongsTo

@@ -6,6 +6,7 @@ use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -36,7 +37,7 @@ class SubmissionFileDeletionTest extends TestCase
     public function test_submission_record_is_not_deleted_when_file_deletion_fails(): void
     {
         $submission = $this->createSubmission();
-        $disk = \Mockery::mock(\Illuminate\Filesystem\FilesystemAdapter::class);
+        $disk = \Mockery::mock(FilesystemAdapter::class);
         $disk->shouldReceive('exists')->once()->with($submission->file_path)->andReturn(true);
         $disk->shouldReceive('delete')->once()->with($submission->file_path)->andReturn(false);
         Storage::shouldReceive('disk')->once()->with('local')->andReturn($disk);
