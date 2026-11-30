@@ -245,7 +245,7 @@
                             <thead>
                                 <tr>
                                     <th style="min-width: 200px;">Item Penilaian (Tugas)</th>
-                                    <th style="white-space: nowrap; width: 160px;">Batas Waktu</th>
+                                    <th style="white-space: nowrap; width: 160px;">Tenggat</th>
                                     <th style="white-space: nowrap; width: 150px;">Status Tugas</th>
                                     <th style="white-space: nowrap; width: 110px;">Rentang</th>
                                     <th style="white-space: nowrap; width: 110px;">Nilai</th>

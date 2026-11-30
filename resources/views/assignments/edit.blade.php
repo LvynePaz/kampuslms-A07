@@ -42,7 +42,7 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
                     <div>
                         <label for="due_at" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; color: #21332a;">
-                            Batas Waktu (Deadline)
+                            Batas Waktu (Tenggat)
                         </label>
                         <input type="datetime-local" id="due_at" name="due_at" value="{{ old('due_at', $assignment->due_at?->format('Y-m-d\TH:i')) }}" required style="width: 100%; padding: 11px 14px; border: 1px solid rgba(45, 74, 62, 0.2); border-radius: 10px; font-family: inherit; font-size: 0.92rem; background: #fbfcfa;">
                     </div>
@@ -63,6 +63,14 @@
                         <option value="published" {{ old('status', $assignment->status) === 'published' ? 'selected' : '' }}>Dipublikasikan (Bisa Dilihat Mahasiswa)</option>
                         <option value="draft" {{ old('status', $assignment->status) === 'draft' ? 'selected' : '' }}>Draft (Disimpan Sementara)</option>
                     </select>
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <input type="hidden" name="allow_late" value="0">
+                    <label for="allow_late" style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.88rem; color: #21332a; cursor: pointer;">
+                        <input type="checkbox" id="allow_late" name="allow_late" value="1" {{ old('allow_late', $assignment->allow_late) ? 'checked' : '' }} style="width: 16px; height: 16px; accent-color: #2d4a3e;">
+                        <span>Izinkan pengumpulan terlambat setelah tenggat waktu</span>
+                    </label>
                 </div>
 
                 <div style="margin-bottom: 1.75rem;">

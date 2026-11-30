@@ -158,12 +158,16 @@
         <div class="assignment-body">
             <div class="info-grid">
                 <div class="info-item">
-                    <div class="label">Batas Waktu (Deadline)</div>
+                    <div class="label">Batas Waktu (Tenggat)</div>
                     <div class="value">{{ $assignment->due_at ? $assignment->due_at->translatedFormat('d M Y, H:i') : '-' }}</div>
                 </div>
                 <div class="info-item">
                     <div class="label">Nilai Maksimal</div>
                     <div class="value">{{ $assignment->max_score }} Poin</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Pengumpulan Terlambat</div>
+                    <div class="value">{{ $assignment->allow_late ? 'Diizinkan' : 'Ditutup' }}</div>
                 </div>
                 <div class="info-item">
                     <div class="label">Status</div>
