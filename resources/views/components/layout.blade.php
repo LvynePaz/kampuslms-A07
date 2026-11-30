@@ -423,6 +423,20 @@
             box-shadow: 0 2px 8px rgba(153, 27, 27, 0.06);
         }
 
+        .alert-warning {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(146, 64, 14, 0.06);
+        }
+
         /* PAGINATION */
         .pagination-wrapper {
             padding: 14px 18px;
@@ -944,6 +958,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
                 <span>{{ session('error') }}</span>
+            </div>
+        @endif
+        @if (session('warning'))
+            <div class="alert-warning" style="margin-bottom:1rem;">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+                </svg>
+                <span>{{ session('warning') }}</span>
             </div>
         @endif
         {{ $slot }}

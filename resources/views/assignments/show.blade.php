@@ -193,12 +193,6 @@
                 <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(45, 74, 62, 0.1);">
                     <div class="section-title">Pengumpulan Tugas Anda</div>
 
-                    @if (session('success'))
-                        <div style="padding: 12px 16px; background: #e8f5e9; border: 1px solid #a5d6a7; color: #2e7d32; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem;">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
                     @if ($errors->any())
                         <div style="padding: 12px 16px; background: #fdf2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem;">
                             @foreach ($errors->all() as $error)

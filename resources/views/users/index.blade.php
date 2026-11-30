@@ -19,21 +19,6 @@
         </a>
     </div>
 
-    @if (session('status'))
-        <div class="alert-success">
-            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0z">
-                </path>
-            </svg>
-
-            <span>{{ session('status') }}</span>
-        </div>
-    @endif
-
     {{-- Form pencarian & filter role — state di query string, bukan session --}}
     <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex; gap:0.75rem; margin-bottom:1.25rem; flex-wrap:wrap;">
         <input
@@ -147,7 +132,7 @@
             @if ($users->hasPages())
                 <nav class="pagination-nav">
                     <span class="pagination-info">
-                        Showing {{ $users->firstItem() }} to {{ $users->lastItem() }} of {{ $users->total() }} results
+                        Menampilkan {{ $users->firstItem() }} sampai {{ $users->lastItem() }} dari {{ $users->total() }} hasil
                     </span>
 
                     <div class="pagination-controls">
