@@ -75,7 +75,7 @@ Pembagian kontribusi berikut disusun sesuai riwayat commit di repositori (`git s
    cp .env.example .env
    php artisan key:generate
    ```
-   *(Secara default `.env.example` memakai `DB_CONNECTION=sqlite`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, dan `QUEUE_CONNECTION=database`. Pastikan file `database/database.sqlite` sudah tersedia jika memakai SQLite.)*
+   *(Secara default `.env.example` memakai `DB_CONNECTION=sqlite`, `APP_TIMEZONE=Asia/Makassar`, `APP_LOCALE=id`, dan `QUEUE_CONNECTION=database`. Pastikan file `database/database.sqlite` sudah tersedia jika memakai SQLite.)*
 4. Jalankan migrasi dan seeder data demo/akademik:
    ```bash
    php artisan migrate --seed
