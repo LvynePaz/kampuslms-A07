@@ -137,4 +137,17 @@ class RoleMiddlewareTest extends TestCase
             ->get(route('dosen.assignments.submissions', $assignment))
             ->assertForbidden();
     }
+
+    public function test_admin_cannot_delete_lecturer_who_still_teaches_a_course(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $lecturer = User::factory()->dosen()->create();
+        Course::factory()->for($lecturer, 'lecturer')->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $lecturer))
+            ->assertSessionHasErrors('user');
+
+        $this->assertDatabaseHas('users', ['id' => $lecturer->id]);
+    }
 }

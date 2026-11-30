@@ -11,7 +11,5 @@ class SubmissionGraded
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Submission $submission)
-    {
-    }
+    public function __construct(public Submission $submission) {}
 }

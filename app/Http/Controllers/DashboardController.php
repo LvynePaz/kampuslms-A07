@@ -45,14 +45,6 @@ class DashboardController extends Controller
     }
 
     /**
-     * Alias invoke method untuk fleksibilitas routing.
-     */
-    public function __invoke(Request $request): View
-    {
-        return $this->index($request);
-    }
-
-    /**
      * Mengambil jumlah mata kuliah personal dengan caching per user ID.
      */
     private function getMyCourseCount(?User $user, int $defaultCount): int
@@ -62,9 +54,9 @@ class DashboardController extends Controller
         }
 
         $cacheKey = match ($user->role) {
-            'dosen'     => "dashboard.user_{$user->id}_taught_courses_count",
+            'dosen' => "dashboard.user_{$user->id}_taught_courses_count",
             'mahasiswa' => "dashboard.user_{$user->id}_enrolled_courses_count",
-            default     => null,
+            default => null,
         };
 
         if (! $cacheKey) {
@@ -73,9 +65,9 @@ class DashboardController extends Controller
 
         return Cache::remember($cacheKey, self::USER_CACHE_TTL, function () use ($user, $defaultCount) {
             return match ($user->role) {
-                'dosen'     => $user->taughtCourses()->count(),
+                'dosen' => $user->taughtCourses()->count(),
                 'mahasiswa' => $user->courses()->count(),
-                default     => $defaultCount,
+                default => $defaultCount,
             };
         });
     }
@@ -99,4 +91,3 @@ class DashboardController extends Controller
         Cache::forget("dashboard.user_{$user->id}_enrolled_courses_count");
     }
 }
-

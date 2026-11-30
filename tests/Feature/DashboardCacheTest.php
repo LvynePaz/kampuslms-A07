@@ -81,4 +81,3 @@ class DashboardCacheTest extends TestCase
         $this->assertFalse(Cache::has('dashboard.course_count'));
     }
 }
-

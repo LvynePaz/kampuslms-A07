@@ -24,9 +24,9 @@ class MaterialFeatureTest extends TestCase
         $pdfFile = UploadedFile::fake()->create('pertemuan_1_arsitektur.pdf', 15000, 'application/pdf'); // ~15 MB
 
         $response = $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'         => 'Modul 1 - Arsitektur Web',
-            'type'          => 'file',
-            'description'   => 'Modul kuliah pertemuan 1',
+            'title' => 'Modul 1 - Arsitektur Web',
+            'type' => 'file',
+            'description' => 'Modul kuliah pertemuan 1',
             'material_file' => $pdfFile,
         ]);
 
@@ -54,8 +54,8 @@ class MaterialFeatureTest extends TestCase
         // Uji berkas PPTX
         $pptxFile = UploadedFile::fake()->create('slide_presentasi.pptx', 5000, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
         $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'         => 'Slide Presentasi Kuliah',
-            'type'          => 'file',
+            'title' => 'Slide Presentasi Kuliah',
+            'type' => 'file',
             'material_file' => $pptxFile,
         ])->assertRedirect(route('dosen.courses.show', $course));
 
@@ -66,8 +66,8 @@ class MaterialFeatureTest extends TestCase
         // Uji berkas DOCX
         $docxFile = UploadedFile::fake()->create('panduan_praktikum.docx', 3000, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
         $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'         => 'Buku Panduan Praktikum',
-            'type'          => 'file',
+            'title' => 'Buku Panduan Praktikum',
+            'type' => 'file',
             'material_file' => $docxFile,
         ])->assertRedirect(route('dosen.courses.show', $course));
 
@@ -87,8 +87,8 @@ class MaterialFeatureTest extends TestCase
         $oversizedFile = UploadedFile::fake()->create('file_kebesaran.pdf', 25600, 'application/pdf');
 
         $response = $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'         => 'Materi Kebesaran',
-            'type'          => 'file',
+            'title' => 'Materi Kebesaran',
+            'type' => 'file',
             'material_file' => $oversizedFile,
         ]);
 
@@ -107,8 +107,8 @@ class MaterialFeatureTest extends TestCase
         $badFile = UploadedFile::fake()->create('malicious.exe', 100, 'application/x-msdownload');
 
         $response = $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'         => 'Materi Bahaya',
-            'type'          => 'file',
+            'title' => 'Materi Bahaya',
+            'type' => 'file',
             'material_file' => $badFile,
         ]);
 
@@ -122,17 +122,17 @@ class MaterialFeatureTest extends TestCase
         $course = Course::factory()->for($lecturer, 'lecturer')->create();
 
         $response = $this->actingAs($lecturer)->post(route('dosen.courses.materials.store', $course), [
-            'title'        => 'Video Referensi Kuliah',
-            'type'         => 'link',
+            'title' => 'Video Referensi Kuliah',
+            'type' => 'link',
             'external_url' => 'https://youtube.com/watch?v=example123',
-            'description'  => 'Video pengantar',
+            'description' => 'Video pengantar',
         ]);
 
         $response->assertRedirect(route('dosen.courses.show', $course));
         $this->assertDatabaseHas('materials', [
-            'course_id'    => $course->id,
-            'title'        => 'Video Referensi Kuliah',
-            'type'         => 'link',
+            'course_id' => $course->id,
+            'title' => 'Video Referensi Kuliah',
+            'type' => 'link',
             'external_url' => 'https://youtube.com/watch?v=example123',
         ]);
     }
@@ -150,14 +150,14 @@ class MaterialFeatureTest extends TestCase
         $path = $file->store('materials', 'local');
 
         $material = Material::create([
-            'course_id'     => $course->id,
-            'uploaded_by'   => $lecturer->id,
-            'title'         => 'Materi Resmi Kuliah',
-            'type'          => 'file',
-            'file_path'     => $path,
+            'course_id' => $course->id,
+            'uploaded_by' => $lecturer->id,
+            'title' => 'Materi Resmi Kuliah',
+            'type' => 'file',
+            'file_path' => $path,
             'original_name' => 'materi_resmi.pdf',
-            'file_size'     => 2048 * 1024,
-            'mime_type'     => 'application/pdf',
+            'file_size' => 2048 * 1024,
+            'mime_type' => 'application/pdf',
         ]);
 
         // Mahasiswa terdaftar dapat mengunduh berkas via route download
@@ -182,14 +182,14 @@ class MaterialFeatureTest extends TestCase
         $path = $file->store('materials', 'local');
 
         $material = Material::create([
-            'course_id'     => $course->id,
-            'uploaded_by'   => $lecturer->id,
-            'title'         => 'Materi Rahasia Kelas',
-            'type'          => 'file',
-            'file_path'     => $path,
+            'course_id' => $course->id,
+            'uploaded_by' => $lecturer->id,
+            'title' => 'Materi Rahasia Kelas',
+            'type' => 'file',
+            'file_path' => $path,
             'original_name' => 'materi_rahasia.pdf',
-            'file_size'     => 1024 * 1024,
-            'mime_type'     => 'application/pdf',
+            'file_size' => 1024 * 1024,
+            'mime_type' => 'application/pdf',
         ]);
 
         // Akses ditolak HTTP 403 Forbidden via Policy
@@ -208,11 +208,11 @@ class MaterialFeatureTest extends TestCase
         $course = Course::factory()->for($lecturer, 'lecturer')->create();
 
         $material = Material::create([
-            'course_id'     => $course->id,
-            'uploaded_by'   => $lecturer->id,
-            'title'         => 'Materi Kuliah',
-            'type'          => 'file',
-            'file_path'     => 'materials/dummy.pdf',
+            'course_id' => $course->id,
+            'uploaded_by' => $lecturer->id,
+            'title' => 'Materi Kuliah',
+            'type' => 'file',
+            'file_path' => 'materials/dummy.pdf',
             'original_name' => 'dummy.pdf',
         ]);
 
@@ -231,11 +231,11 @@ class MaterialFeatureTest extends TestCase
         $path = $file->store('materials', 'local');
 
         $material = Material::create([
-            'course_id'     => $course->id,
-            'uploaded_by'   => $lecturer->id,
-            'title'         => 'Materi Mau Dihapus',
-            'type'          => 'file',
-            'file_path'     => $path,
+            'course_id' => $course->id,
+            'uploaded_by' => $lecturer->id,
+            'title' => 'Materi Mau Dihapus',
+            'type' => 'file',
+            'file_path' => $path,
             'original_name' => 'materi_hapus.pdf',
         ]);
 
@@ -261,11 +261,11 @@ class MaterialFeatureTest extends TestCase
         $path = $file->store('materials', 'local');
 
         $material = Material::create([
-            'course_id'     => $course->id,
-            'uploaded_by'   => $lecturer->id,
-            'title'         => 'Materi Cascade',
-            'type'          => 'file',
-            'file_path'     => $path,
+            'course_id' => $course->id,
+            'uploaded_by' => $lecturer->id,
+            'title' => 'Materi Cascade',
+            'type' => 'file',
+            'file_path' => $path,
             'original_name' => 'materi_cascade.pdf',
         ]);
 

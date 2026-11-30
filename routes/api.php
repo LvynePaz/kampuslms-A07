@@ -5,21 +5,24 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CourseController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\SubmissionController;
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/users/{id}', function (\Illuminate\Http\Request $request, $id) {
+        Route::get('/users/{id}', function (Request $request, $id) {
             $currentUser = $request->user();
             if ($currentUser->role !== 'admin' && (string) $currentUser->id !== (string) $id) {
                 abort(403, 'Anda tidak memiliki akses ke sumber daya ini.');
             }
 
-            $user = \App\Models\User::findOrFail($id);
+            $user = User::findOrFail($id);
 
-            return new \App\Http\Resources\UserResource($user);
+            return new UserResource($user);
         });
 
         Route::post('/auth/logout', [AuthController::class, 'logout']);

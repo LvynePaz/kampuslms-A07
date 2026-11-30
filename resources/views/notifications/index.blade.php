@@ -337,7 +337,7 @@
                                 <span class="notif-badge-new">Baru</span>
                             @endif
 
-                            <span class="notif-time" title="{{ $notification->created_at->format('d M Y H:i') }}">
+                            <span class="notif-time" title="{{ $notification->created_at->translatedFormat('d M Y, H:i') }}">
                                 {{ $notification->created_at->diffForHumans() }}
                             </span>
                         </div>

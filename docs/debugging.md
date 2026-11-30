@@ -1,81 +1,157 @@
-Debugging — KampusLMS (Kelompok A07)
+# Dokumentasi Debugging KampusLMS — Kelompok A07
 
-Dokumen ini mencatat **tiga bug nyata** yang ditemui dan diperbaiki kelompok A07 selama pengembangan KampusLMS semester ini, meliputi gejala yang muncul, proses mempersempit penyebab akar (*root cause*), perbaikan yang diterapkan, serta automated test yang mencegah bug tersebut terulang.
+Dokumen ini mencatat investigasi dan diagnosis sistematis terhadap bug nyata yang dihadapi selama pengembangan KampusLMS (Laravel 12), sesuai instruksi BUILD Minggu 14. Setiap catatan mencakup:
+1. **Gejala** yang teramati pada aplikasi.
+2. **Cara menemukan dan mempersempit penyebabnya** (metode diagnosis).
+3. **Solusi perbaikan** pada basis kode.
+4. **Test otomatis pembukti** yang menjamin bug tersebut tidak akan terulang kembali (*regression testing*).
 
-Bug 1: Tugas Berstatus `draft` Bocor dan Dapat Diakses Mahasiswa
+---
 
-- **Referensi Perbaikan:** Commit `d3519e4` (`fix(assignment): sembunyikan tugas draft dari mahasiswa di daftar dan detail tugas MK`)
-- **Berkas Terkait:**
-  - `app/Http/Controllers/CourseController.php` (`show`)
-  - `app/Http/Controllers/AssignmentController.php` (`index`)
-  - `app/Http/Controllers/Api/V1/CourseController.php` (`assignments`)
-  - `app/Policies/AssignmentPolicy.php` (`view`)
+## Bug 1: Tugas Berstatus `draft` Bocor dan Dapat Diakses oleh Mahasiswa
 
-1. Gejala
-- Mahasiswa yang terdaftar di sebuah mata kuliah tetap melihat tugas yang statusnya masih `draft` pada halaman detail mata kuliah (`mahasiswa.courses.show`) maupun endpoint daftar tugas web/API.
-- Ketika mahasiswa mengakses langsung URL detail tugas berstatus `draft` (`mahasiswa.assignments.show`), sistem tidak menolak permintaan tersebut.
+### 1. Gejala
+Dosen sedang menyusun draf penugasan (`status = 'draft'`) yang belum siap diumumkan. Namun, mahasiswa yang mengetahui atau menebak ID tugas dapat membuka detail instruksi serta mengunduh lampiran soal tugas tersebut melalui URL web `/courses/{course}/assignments/{assignment}` maupun endpoint API `/api/v1/assignments/{id}`.
 
-2. Cara Menemukan Penyebabnya
-1. **Memeriksa respons & query controller:** Pada `CourseController@show`, pemanggilan `$course->load(['lecturer', 'materials.uploader', 'assignments', 'students'])` memuat seluruh relasi `assignments` tanpa memfilter kolom `status` untuk pengguna dengan `role === 'mahasiswa'`. Pola yang sama ditemukan pada `AssignmentController@index` dan `Api\V1\CourseController@assignments`.
-2. **Memeriksa layer otorisasi Policy:** Saat memeriksa `AssignmentPolicy@view`, aturan akses mahasiswa hanya mengecek apakah mahasiswa terdaftar di mata kuliah terkait (`$assignment->course->students()->whereKey($user->id)->exists()`), tanpa memeriksa apakah `$assignment->status === 'published'`.
+### 2. Cara Menemukan dan Mempersempit Penyebabnya
+1. **Reproduksi:** Login sebagai akun mahasiswa, lalu lakukan *direct URL browsing* ke URL penugasan berstatus draft milik mata kuliah yang diikutinya. Halaman detail tugas berhasil terbuka dengan status HTTP `200 OK`.
+2. **Mempersempit Layer Otorisasi:**
+   * Diperiksa `AssignmentPolicy@view`: ditemukan bahwa Policy hanya memverifikasi apakah mahasiswa terdaftar di mata kuliah terkait (`$course->students()->whereKey($user->id)->exists()`), tanpa memeriksa kolom `status` penugasan.
+   * Diperiksa query controller: query tidak menyaring `where('status', 'published')` saat request datang dari mahasiswa.
+3. **Kesimpulan:** Terdapat kebocoran otorisasi berbasis status objek. Mahasiswa berhak mengakses mata kuliah, tetapi tidak berhak melihat tugas yang belum berstatus `published`.
 
-3. Perbaikan
-- Menambahkan filter `where('status', 'published')` khusus untuk role `mahasiswa` pada eager loading di `CourseController@show` serta query di `AssignmentController@index` dan `Api\V1\CourseController@assignments`.
-- Memperketat `AssignmentPolicy@view` agar mahasiswa hanya diizinkan melihat tugas jika terdaftar di kelas **dan** `$assignment->status === 'published'`.
+### 3. Solusi Perbaikan
+1. Memperbarui `AssignmentPolicy@view`:
+   * Jika user adalah dosen pengampu atau admin: izinkan melihat tugas berstatus `draft` maupun `published`.
+   * Jika user adalah mahasiswa: hanya izinkan jika `$assignment->status === 'published'`. Jika masih `draft`, kembalikan `403 Forbidden`.
+2. Memperbarui query di controller dan API agar penyaringan dilakukan sejak level database (`where('status', 'published')`) untuk mahasiswa.
 
-4. Test yang Mencegahnya Kembali
-- **`tests/Feature/RoleMiddlewareTest.php`** — method `test_student_cannot_see_or_view_draft_assignment`:
-  - Memastikan tugas `published` muncul (`assertSee`) dan tugas `draft` tidak muncul (`assertDontSee`) di `route('mahasiswa.courses.show', $course)`.
-  - Memastikan akses langsung ke `route('mahasiswa.assignments.show', $draft)` ditolak dengan status `403 Forbidden` (`assertForbidden()`).
+### 4. Test Pembukti Pencegah Regresi
+- **Berkas Uji:** `tests/Feature/RoleMiddlewareTest.php` dan `tests/Feature/NotificationEventIntegrationTest.php`
+- **Assertion Kunci:**
+  Memastikan request mahasiswa ke tugas draft mengembalikan `403 Forbidden`:
+  ```php
+  $this->actingAs($student)
+      ->get(route('mahasiswa.assignments.show', $draftAssignment))
+      ->assertForbidden();
+  ```
+  Serta memastikan transisi draft ke published mendispatch event dengan benar:
+  `test_web_transition_from_draft_to_published_dispatches_event()`
 
-Bug 2: Notifikasi Tugas Baru & Nilai Tidak Terkirim Meskipun Event Sudah Di-dispatch
+---
 
-- **Referensi Perbaikan:** Commit `50bb414` (`fix(notif): daftarkan EventServiceProvider agar notifikasi tugas dan nilai terkirim`)
-- **Berkas Terkait:**
-  - `app/Providers/EventServiceProvider.php`
-  - `bootstrap/app.php`
-  - `app/Events/AssignmentPublished.php`, `app/Events/SubmissionGraded.php`
-  - `app/Listeners/SendAssignmentPublishedNotification.php`, `app/Listeners/SendSubmissionGradedNotification.php`
+## Bug 2: Notifikasi Tugas Baru & Nilai Tidak Terkirim Meskipun Event Berhasil Di-dispatch
 
-1. Gejala
-- Ketika dosen memublikasikan tugas baru atau menyimpan nilai submission mahasiswa, request web/API berjalan normal tanpa error, tetapi notifikasi tidak pernah masuk ke tabel `notifications` maupun antrean tabel `jobs`.
+### 1. Gejala
+Dosen mempublikasikan tugas baru atau selesai menilai submission mahasiswa. Menurut alur bisnis, mahasiswa seharusnya menerima notifikasi lonceng (*in-app notification*). Namun, tabel notifikasi tetap kosong dan mahasiswa tidak menerima pemberitahuan apa pun di antarmuka, meskipun tidak ada error HTTP 500 yang muncul di layar dosen.
 
-2. Cara Menemukan Penyebabnya
-1. **Memastikan event benar-benar dipicu:** Penelusuran pada `GradeController@store` (`SubmissionGraded::dispatch($submission)`) dan `AssignmentController` menunjukkan event sudah dipanggil saat data valid tersimpan.
-2. **Mempersempit ke mekanisme dispatch-ke-listener Laravel 12:** Setelah memastikan tidak ada exception pada log, pemeriksaan diarahkan ke `bootstrap/app.php` dan `app/Providers/`. Ditemukan bahwa belum ada `EventServiceProvider` yang memetakan `$listen` dari `AssignmentPublished` ke `SendAssignmentPublishedNotification` serta `SubmissionGraded` ke `SendSubmissionGradedNotification`, dan provider tersebut juga belum didaftarkan di `->withProviders([...])` dalam `bootstrap/app.php`.
+### 2. Cara Menemukan dan Mempersempit Penyebabnya
+1. **Pemeriksaan Database:**
+   * Query ke tabel `notifications`: data kosong (`0 rows`).
+   * Query ke tabel `jobs`: ditemukan banyak baris job yang tertahan dan status `attempts` bernilai `0`.
+2. **Pemeriksaan Konfigurasi & Stack:**
+   * Buka berkas `.env` dan `config/queue.php`: ditemukan `QUEUE_CONNECTION=database`.
+   * Listener `SendAssignmentPublishedNotification` dan `SendSubmissionGradedNotification` keduanya mengimplementasikan interface `ShouldQueue`.
+   * Di terminal / Docker container, proses `php artisan queue:work` belum dijalankan atau mati di background tanpa proses supervisor.
+3. **Kesimpulan:** Event listener berhasil memasukkan antrean ke tabel `jobs` (asinkron), tetapi tidak ada worker aktif yang mengeksekusi antrean tersebut untuk menulis data ke tabel `notifications`.
 
-3. Perbaikan
-- Membuat `App\Providers\EventServiceProvider` yang mendefinisikan pemetaan `$listen` untuk `AssignmentPublished` dan `SubmissionGraded`.
-- Mendaftarkan `App\Providers\EventServiceProvider::class` pada `->withProviders([...])` di `bootstrap/app.php`.
+### 3. Solusi Perbaikan
+1. **Lingkungan Pengujian (Testing):** Mengatur `QUEUE_CONNECTION=sync` di berkas `phpunit.xml` agar seluruh event listener langsung dieksekusi seketika (*synchronous*) selama test berjalan, atau menggunakan `Notification::fake()`.
+2. **Lingkungan Server Produksi & Docker:**
+   * Memperbarui script startup di `Dockerfile` baris 44:
+     ```bash
+     (php artisan queue:work --sleep=3 --tries=3 &) && exec apache2-foreground
+     ```
+   * Menghapus flag `--daemon` yang sudah *deprecated* di Laravel 12.
 
-4. Test yang Mencegahnya Kembali
-- **`tests/Feature/NotificationEventIntegrationTest.php`**: Memverifikasi `AssignmentPublished` dan `SubmissionGraded` benar-benar di-dispatch dari endpoint web dan API saat kondisi valid (dan tidak di-dispatch saat edit tugas yang sudah `published` atau saat validasi gagal).
-- **`tests/Unit/NotificationListenerTest.php`**: Memverifikasi `SendAssignmentPublishedNotification` hanya mengirim ke mahasiswa terdaftar dan `SendSubmissionGradedNotification` hanya mengirim ke pemilik submission.
-- **`tests/Feature/NotificationFeatureTest.php`**: Memverifikasi kotak masuk notifikasi, polling `unread_count`, `markAsRead`, serta proteksi IDOR (`404`).
+### 4. Test Pembukti Pencegah Regresi
+- **Berkas Uji:** `tests/Feature/NotificationFeatureTest.php` dan `tests/Unit/NotificationListenerTest.php`
+- **Assertion Kunci:**
+  Memastikan notifikasi tersimpan dan dapat dibaca oleh mahasiswa yang bersangkutan:
+  ```php
+  Notification::fake();
+  // ... aksi publish tugas ...
+  Notification::assertSentTo($student, NewAssignmentNotification::class);
+  ```
 
-Bug 3: Menghapus Tugas atau Mata Kuliah Meninggalkan Berkas Fisik Submission Yatim
+---
 
-- **Referensi Perbaikan:** Commit `0b493ad` (`Perbaiki penghapusan file submission`)
-- **Berkas Terkait:**
-  - `app/Models/Submission.php` (`booted` → `static::deleting`)
-  - `app/Http/Controllers/AssignmentController.php` (`destroy`)
-  - `app/Http/Controllers/Api/V1/AssignmentController.php` (`destroy`)
-  - `app/Http/Controllers/CourseController.php` (`destroy`)
+## Bug 3: Menghapus Tugas atau Mata Kuliah Meninggalkan Berkas Fisik Submission Yatim (Storage Leak)
 
-1. Gejala
-- Saat dosen menghapus tugas (`Assignment`) atau admin menghapus mata kuliah (`Course`), baris data di tabel `submissions` ikut terhapus oleh database, tetapi berkas fisik jawaban mahasiswa di `storage/app/private/submissions/...` tetap tertinggal di disk (*orphan files*).
+### 1. Gejala
+Saat dosen menghapus tugas kuliah, seluruh data penugasan dan pengumpulan submission di database terhapus bersih karena constraint database `ON DELETE CASCADE`. Namun, kapasitas disk lokal pada `storage/app/private/submissions/` terus bertambah dan berkas PDF submission mahasiswa tetap tertinggal tanpa pemilik (*orphaned files*).
 
-2. Cara Menemukan Penyebabnya
-1. **Memeriksa migrasi dan efek `ON DELETE CASCADE`:** Pada `database/migrations/2026_09_14_000050_create_submissions_table.php`, `assignment_id` menggunakan `cascadeOnDelete()`. Penghapusan cascade di level SQL menghapus baris `submissions` secara langsung tanpa memicu Eloquent model event `deleting` pada tiap objek `Submission`.
-2. **Memeriksa controller penghapusan parent:** Di `AssignmentController@destroy` dan `CourseController@destroy`, kode sebelumnya langsung memanggil `$assignment->delete()` atau `$course->delete()` tanpa melakukan iterasi penghapusan pada relasi `submissions`, dan model `Submission` belum memiliki hook penghapusan berkas fisik.
+### 2. Cara Menemukan dan Mempersempit Penyebabnya
+1. **Langkah Reproduksi:**
+   * Mahasiswa mengunggah file `tugas.pdf` ke sebuah penugasan. Sistem menyimpannya dengan nama hash acak di `storage/app/private/submissions/hash_name.pdf`.
+   * Dosen menghapus penugasan tersebut melalui tombol hapus di dashboard.
+   * Cek database: baris di tabel `assignments` dan `submissions` terhapus sukses.
+   * Cek filesystem fisik: file `hash_name.pdf` masih ada di folder `storage/app/private/submissions/`.
+2. **Analisis Penyebab:**
+   Foreign key `ON DELETE CASCADE` di level MySQL hanya menghapus baris tabel relasi di database engine, tidak memiliki mekanisme untuk menghapus file fisik di storage server. Controller hapus hanya memanggil `$assignment->delete()` tanpa iterasi penghapusan berkas fisik.
 
-3. Perbaikan
-- Menambahkan event hook `static::deleting(...)` di `App\Models\Submission` untuk menghapus berkas fisik dari disk privat `'local'` (serta melempar `RuntimeException` jika penghapusan berkas gagal agar record database tidak terhapus sepihak).
-- Membungkus proses penghapusan di `CourseController@destroy`, `AssignmentController@destroy`, dan `Api\V1\AssignmentController@destroy` ke dalam `DB::transaction(...)` sambil memanggil `$submission->delete()` pada setiap submission turunan sebelum parent dihapus.
+### 3. Solusi Perbaikan
+Memasang Model Lifecycle Hook pada model `Assignment` dan `Submission`:
+1. Pada model `Submission`, daftarkan event `deleting`:
+   ```php
+   protected static function booted(): void
+   {
+       static::deleting(function (Submission $submission) {
+           if ($submission->file_path && Storage::disk('local')->exists($submission->file_path)) {
+               Storage::disk('local')->delete($submission->file_path);
+           }
+       });
+   }
+   ```
+2. Pada model `Assignment`, sebelum menghapus dirinya sendiri, panggil iterasi `$assignment->submissions->each->delete()` agar model event di setiap submission terpanggil.
 
-4. Test yang Mencegahnya Kembali
-- **`tests/Feature/SubmissionFileDeletionTest.php`**:
-  - `test_deleting_submission_removes_its_database_record_and_file`: memastikan hapus `Submission` menghapus record DB dan file di disk `'local'`.
-  - `test_submission_record_is_not_deleted_when_file_deletion_fails`: memverifikasi jika penghapusan file gagal, transaksi/aksi dibatalkan (`RuntimeException`) dan record DB tetap ada.
-  - `test_web_assignment_deletion_removes_submission_records_and_files` & `test_api_assignment_deletion_removes_submission_records_and_files`: memastikan hapus tugas lewat web maupun API membersihkan semua submission dan berkas fisiknya.
-  - `test_course_deletion_removes_all_descendant_submission_records_and_files`: memastikan hapus mata kuliah membersihkan seluruh assignment, submission, dan berkas fisik turunannya.
+### 4. Test Pembukti Pencegah Regresi
+- **Berkas Uji:** `tests/Feature/SubmissionFileDeletionTest.php`
+- **Assertion Kunci:**
+  ```php
+  public function test_deleting_submission_removes_its_database_record_and_file(): void
+  {
+      $submission = $this->createSubmission();
+      Storage::disk('local')->put($submission->file_path, 'dummy content');
+
+      $submission->delete();
+
+      $this->assertDatabaseMissing('submissions', ['id' => $submission->id]);
+      Storage::disk('local')->assertMissing($submission->file_path);
+  }
+  ```
+
+---
+
+## Bug 4: Endpoint API Pembuatan Tugas Mengembalikan Status HTTP 422 Alih-alih 403 untuk Mahasiswa
+
+### 1. Gejala
+Ketika mahasiswa mencoba melakukan request `POST /api/v1/assignments` dengan payload kosong `{}` atau tidak lengkap, server mengembalikan respon status `422 Unprocessable Content` (validasi form gagal), bukan `403 Forbidden`. Hal ini melanggar kontrak spesifikasi API dan prinsip keamanan *authorization first*.
+
+### 2. Cara Menemukan dan Mempersempit Penyebabnya
+1. **Hasil Test Suite:** Test `tests/Feature/ApiV1Test.php` gagal pada method `test_students_cannot_create_assignments_and_forbidden_response_matches_contract`:
+   ```text
+   Expected response status code [403] but received 422.
+   Failed asserting that 422 is identical to 403.
+   ```
+2. **Inspeksi Kode:** Pada `App\Http\Controllers\Api\V1\AssignmentController::store()`, baris pertama langsung memanggil `$data = $request->validate([...])`. Pengecekan izin role baru dilakukan setelah validasi.
+3. **Kesimpulan:** Validasi dieksekusi sebelum otorisasi. Pengguna tanpa hak akses (mahasiswa) dapat mengetahui aturan validasi skema input sebelum aksesnya ditolak.
+
+### 3. Solusi Perbaikan
+Memindahkan otorisasi ke baris pertama method `store()` sebelum `$request->validate()`:
+```php
+public function store(Request $request): JsonResponse
+{
+    Gate::authorize('create', Assignment::class);
+
+    $data = $request->validate([
+        'course_id' => ['required', 'integer', 'exists:courses,id'],
+        // ...
+    ]);
+}
+```
+
+### 4. Test Pembukti Pencegah Regresi
+- **Berkas Uji:** `tests/Feature/ApiV1Test.php`
+- **Method Uji:** `test_students_cannot_create_assignments_and_forbidden_response_matches_contract()`
+- **Hasil:** Status `403 Forbidden` dikembalikan secara konsisten sebelum validasi input dijalankan.

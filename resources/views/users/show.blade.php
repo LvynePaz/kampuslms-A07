@@ -32,7 +32,7 @@
                     <div class="profile-item"><small>Email</small><strong>{{ $user->email }}</strong></div>
                     <div class="profile-item"><small>Role akses</small><strong>{{ ucfirst($user->role) }}</strong></div>
                     <div class="profile-item"><small>NIM / NIP</small><strong>{{ $user->nim_nip ?: 'Belum diisi' }}</strong></div>
-                    <div class="profile-item"><small>Terdaftar sejak</small><strong>{{ $user->created_at?->format('d M Y') ?: '-' }}</strong></div>
+                    <div class="profile-item"><small>Terdaftar sejak</small><strong>{{ $user->created_at?->translatedFormat('d M Y') ?: '-' }}</strong></div>
                 </div>
                 <div class="profile-actions"><a href="{{ route('admin.users.edit', $user) }}" class="profile-edit">Edit pengguna</a><a href="{{ route('admin.users.index') }}" class="profile-close">Tutup detail</a></div>
             </div>

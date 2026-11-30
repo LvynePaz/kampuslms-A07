@@ -6,10 +6,10 @@ use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-
 
 class CourseController extends Controller
 {
@@ -20,26 +20,20 @@ class CourseController extends Controller
         $query = Course::query()
             ->with('lecturer')
             ->withCount(['students', 'assignments'])
-            ->when($user?->role === 'dosen', fn ($query) =>
-                $query->where('lecturer_id', $user->id))
-            ->when($user?->role === 'mahasiswa', fn ($query) =>
-                $query->whereHas('students', fn ($students) =>
-                    $students->whereKey($user->id)))
-            ->when($request->filled('q'), fn ($query) =>
-                $query->where(fn ($sub) =>
-                    $sub->where('name', 'like', '%' . $request->q . '%')
-                        ->orWhere('code', 'like', '%' . $request->q . '%')
-                ))
-            ->when($request->filled('status'), fn ($query) =>
-                $query->where('status', $request->status))
+            ->when($user?->role === 'dosen', fn ($query) => $query->where('lecturer_id', $user->id))
+            ->when($user?->role === 'mahasiswa', fn ($query) => $query->whereHas('students', fn ($students) => $students->whereKey($user->id)))
+            ->when($request->filled('q'), fn ($query) => $query->where(fn ($sub) => $sub->where('name', 'like', '%'.$request->q.'%')
+                ->orWhere('code', 'like', '%'.$request->q.'%')
+            ))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
             ->latest();
 
         $courses = $query
             ->paginate(15)
-            ->withQueryString(); 
+            ->withQueryString();
         // filter tetap bertahan saat berpindah halaman
 
-        $routePrefix = explode('.', $request->route()->getName())[0] . '.';
+        $routePrefix = explode('.', $request->route()->getName())[0].'.';
         $userRole = $user?->role ?? 'admin';
 
         return view('courses.index', compact('courses', 'routePrefix', 'userRole'));
@@ -65,11 +59,11 @@ class CourseController extends Controller
             DB::transaction(function () use ($validated, $studentIds) {
                 $course = Course::create($validated);
 
-                if (!empty($studentIds)) {
+                if (! empty($studentIds)) {
                     $course->students()->attach($studentIds, ['enrolled_at' => now()]);
                 }
             });
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             if ($e->getCode() == 23000 || str_contains($e->getMessage(), 'Duplicate')) {
                 return back()
                     ->withInput()
@@ -86,7 +80,7 @@ class CourseController extends Controller
     // Menampilkan detail satu mata kuliah beserta relasinya
     public function show(Course $course)
     {
-        //coursepolicy method view 
+        // coursepolicy method view
         Gate::authorize('view', $course);
         $user = request()->user();
         $course->load([
@@ -107,7 +101,7 @@ class CourseController extends Controller
             },
             'students',
         ]);
-        $routePrefix = explode('.', request()->route()->getName())[0] . '.';
+        $routePrefix = explode('.', request()->route()->getName())[0].'.';
         $userRole = $user?->role ?? 'admin';
 
         return view('courses.show', compact('course', 'routePrefix', 'userRole'));
@@ -116,7 +110,7 @@ class CourseController extends Controller
     // Menampilkan form edit mata kuliah
     public function edit(Course $course)
     {
-        //coursepolicy method update 
+        // coursepolicy method update
         Gate::authorize('update', $course);
         $lecturers = User::where('role', 'dosen')->select('id', 'name', 'email')->orderBy('name')->get();
         $students = User::where('role', 'mahasiswa')->select('id', 'name', 'nim_nip', 'email')->orderBy('name')->get();
@@ -128,7 +122,7 @@ class CourseController extends Controller
     // Memperbarui data mata kuliah beserta pendaftaran mahasiswa
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        //coursepolicy method update 
+        // coursepolicy method update
         Gate::authorize('update', $course);
         $validated = $request->validated();
         $studentIds = array_unique($validated['student_ids'] ?? []);
@@ -145,19 +139,13 @@ class CourseController extends Controller
     }
 
     // Menghapus mata kuliah
-     public function destroy(Course $course)
+    public function destroy(Course $course)
     {
-        //coursepolicy method delete 
+        // coursepolicy method delete
         Gate::authorize('delete', $course);
 
         DB::transaction(function () use ($course) {
-            $course->assignments()->with('submissions')->get()->each(function ($assignment) {
-                $assignment->submissions()->get()->each(function ($submission) {
-                    $submission->delete();
-                });
-
-                $assignment->delete();
-            });
+            $course->assignments()->get()->each->delete();
 
             $course->delete();
         });

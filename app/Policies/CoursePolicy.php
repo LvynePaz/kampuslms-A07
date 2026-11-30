@@ -30,7 +30,7 @@ class CoursePolicy
      */
     public function update(User $user, Course $course): bool
     {
-        return $user->role === 'admin' 
+        return $user->role === 'admin'
             || $course->lecturer_id === $user->id;
     }
 

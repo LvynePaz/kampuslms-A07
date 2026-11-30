@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 class NotificationController extends Controller
 {
@@ -34,7 +35,7 @@ class NotificationController extends Controller
         $notification = $request->user()->notifications()->whereKey($id)->firstOrFail();
         $notification->markAsRead();
 
-        return ApiResponse::item(new \Illuminate\Http\Resources\Json\JsonResource([
+        return ApiResponse::item(new JsonResource([
             'id' => $notification->id,
             'read_at' => $notification->read_at,
         ]));
