@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Assignment;
+use App\Models\Course;
+use App\Models\Submission;
 use App\Models\User;
+use App\Notifications\GradeReleasedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -148,5 +152,36 @@ class NotificationFeatureTest extends TestCase
         $response->assertSee('nav-notif-bell');
         $response->assertSee('nav-notif-badge');
         $response->assertSee('2');
+    }
+
+    public function test_grade_notification_links_to_specific_assignment_detail(): void
+    {
+        $course = Course::factory()->create();
+        $course->students()->attach($this->userA->id);
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'status' => 'published',
+        ]);
+        $submission = Submission::factory()->create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $this->userA->id,
+        ]);
+
+        $this->userA->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => GradeReleasedNotification::class,
+            'data' => [
+                'submission_id' => $submission->id,
+                'title' => $assignment->title,
+            ],
+            'read_at' => null,
+        ]);
+
+        $response = $this->actingAs($this->userA)
+            ->get(route('notifications.index'));
+
+        $response->assertOk();
+        $response->assertSee(route('mahasiswa.assignments.show', $assignment, false));
+        $response->assertDontSee(route('mahasiswa.grades.index', [], false));
     }
 }

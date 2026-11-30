@@ -105,7 +105,7 @@ class UtsDemoFlowTest extends TestCase
         $studentAsgShow->assertDontSee('Dikumpulkan pada:');
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
+            'user_id' => $student->id,
         ]);
 
         // Skenario Tambahan: Akses Berkas Materi

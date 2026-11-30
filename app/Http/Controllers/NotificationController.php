@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Submission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,19 @@ class NotificationController extends Controller
 
         $unreadCount = $user->unreadNotifications()->count();
 
-        return view('notifications.index', compact('notifications', 'unreadCount'));
+        $submissionIds = $notifications->getCollection()
+            ->pluck('data.submission_id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        $submissionAssignments = $submissionIds->isNotEmpty()
+            ? Submission::where('user_id', $user->id)
+                ->whereIn('id', $submissionIds)
+                ->pluck('assignment_id', 'id')
+            : collect();
+
+        return view('notifications.index', compact('notifications', 'unreadCount', 'submissionAssignments'));
     }
 
     /**

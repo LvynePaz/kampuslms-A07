@@ -106,9 +106,9 @@ class SubmissionSecurityTest extends TestCase
         $response->assertRedirect();
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $pastAssignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
             'original_name' => 'tugas-terlambat.pdf',
-            'is_late'       => true,
+            'is_late' => true,
         ]);
 
         $submission = Submission::where('assignment_id', $pastAssignment->id)
@@ -156,10 +156,10 @@ class SubmissionSecurityTest extends TestCase
         $courseLecturer = User::factory()->create(['role' => 'dosen']);
         $outsideCourse = Course::factory()->create(['lecturer_id' => $courseLecturer->id]);
         $outsideAssignment = Assignment::factory()->create([
-            'course_id'  => $outsideCourse->id,
+            'course_id' => $outsideCourse->id,
             'created_by' => $courseLecturer->id,
-            'status'     => 'published',
-            'due_at'     => now()->addDays(3),
+            'status' => 'published',
+            'due_at' => now()->addDays(3),
             'allow_late' => false,
         ]);
         $file = UploadedFile::fake()->create('tugas-luar-kelas.pdf', 300, 'application/pdf');
@@ -172,7 +172,7 @@ class SubmissionSecurityTest extends TestCase
         $response->assertForbidden();
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $outsideAssignment->id,
-            'user_id'       => $outsideStudent->id,
+            'user_id' => $outsideStudent->id,
         ]);
         $this->assertSame([], Storage::disk('local')->allFiles());
     }

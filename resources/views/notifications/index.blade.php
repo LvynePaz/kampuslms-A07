@@ -289,9 +289,12 @@
 
                     if (! $actionUrl) {
                         if (isset($data['submission_id'])) {
-                            $actionUrl = route('mahasiswa.grades.index');
+                            $assignmentId = $submissionAssignments[$data['submission_id']] ?? null;
+                            $actionUrl = $assignmentId
+                                ? route('mahasiswa.assignments.show', $assignmentId, false)
+                                : route('mahasiswa.grades.index', [], false);
                         } elseif (isset($data['assignment_id'])) {
-                            $actionUrl = route('mahasiswa.assignments.show', $data['assignment_id']);
+                            $actionUrl = route('mahasiswa.assignments.show', $data['assignment_id'], false);
                         }
                     }
 
