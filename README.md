@@ -1,73 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KampusLMS - Kelompok A07
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi Learning Management System (LMS) perkuliahan berbasis **Laravel 12** untuk mata kuliah **SI2514024 - Pemrograman Web** (Semester 5, Ganjil 2026/2027).
 
-## About Laravel
+**Aplikasi Live (HTTPS):** [https://kampuslms-kelompok-a07-production.up.railway.app](https://kampuslms-kelompok-a07-production.up.railway.app)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Anggota
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Pembagian kontribusi berikut disusun sesuai riwayat commit di repositori (`git shortlog -sn`):
 
-# KELOMPOK A07 
-PATRA ANANDA - 10241061                                       
-NABIL HAFIDZ MUBAROK - 10241055                                        
-NUR DIAH INDAH CLARYZA - 10241059                                            
-NOVA KARTIKA CANDRA - 10241057
+| Nama | NIM | Akun Git (`git shortlog`) | Bagian yang Dikerjakan |
+|---|---|---|---|
+| **Patra Ananda** | 10241061 | `Traa897`, `Patralysne` | Arsitektur deployment Railway (`Dockerfile`, HTTPS proxy, worker loop), fitur penilaian idempotent & diferensiasi ekspor/impor CSV (`GradeExport`), optimasi N+1 rekap nilai, otorisasi API Policy/Gate, seeder akademik, halaman login & error kustom (`403`, `404`, `419`, `500`), perbaikan notifikasi ganda/link detail & flash banner ganda |
+| **Nabil Hafidz Mubarok** | 10241055 | `10241055-cpu`, `nabilh4fidz-png`, `Nabil Barok` | Lonceng notifikasi navbar, kotak masuk notifikasi & polling `unread-count` (`NotificationController`), caching statistik dashboard (`DashboardController`), konfigurasi database queue & benchmark performa, toggle `allow_late` web, konsistensi istilah/tanggal, serta dokumentasi kontrak API (`docs/api.md`) |
+| **Nur Diah Indah Claryza** | 10241059 | `winniendah`, `Indah_59`, `Nur Diah Indah Claryza` | Halaman monitoring pengumpulan tugas dosen (`AssignmentController@submissions` + pencarian & filter status), penanganan retry & logging error pada queue listener (`$tries`, `$backoff`, `failed()`), migrasi index performa database, serta dokumentasi keamanan deployment & performa |
+| **Nova Kartika Candra** | 10241057 | `novakrtkaa`, `Nova Kartika Candra` | Event, listener, dan notifikasi database (`AssignmentPublished`, `SubmissionGraded`, `NewAssignmentNotification`, `GradeReleasedNotification`), pembersihan berkas fisik aman pada penghapusan submission/assignment/course (anti storage leak), optimasi query `withCount` course/assignment, QA navigasi mobile, dan feature test keamanan (`SubmissionSecurityTest`) |
 
-## Aplikasi Produksi
+---
 
-[Buka KampusLMS (HTTPS)](https://kampuslms-kelompok-a07-production.up.railway.app)
+## Fitur
 
-----------------------
+### Wajib
+1. **Autentikasi & Kontrol Akses 3 Peran (`admin`, `dosen`, `mahasiswa`):**
+   - Manajemen pengguna dan mata kuliah terpusat oleh Admin (registrasi mandiri publik dinonaktifkan).
+   - Otorisasi berbasis middleware role, Gate, dan Policy (`CoursePolicy`, `MaterialPolicy`, `AssignmentPolicy`, `SubmissionPolicy`, `GradePolicy`) untuk mencegah IDOR.
+2. **Manajemen Materi & Tugas Perkuliahan:**
+   - Unggah materi bertipe berkas privat atau tautan eksternal (`MaterialController`).
+   - Pembuatan tugas berstatus `draft`/`published`, batas waktu (`due_at`), dan kebijakan keterlambatan (`allow_late`).
+3. **Pengumpulan Berkas Privat & Penilaian Idempotent:**
+   - Penyimpanan berkas di disk privat `local` (`storage/app/private/`) dengan nama acak hash (anti path traversal dan kebocoran URL publik) serta validasi MIME.
+   - Perhitungan `is_late` mutlak di sisi server (`now()->gt($assignment->due_at)`).
+   - Pengumpulan ulang dan pemberian nilai bersifat idempotent (`updateOrCreate`) dan langsung membersihkan berkas lama di disk.
+4. **Notifikasi In-App Asinkron (Queue):**
+   - Pengiriman notifikasi tugas dipublikasikan dan nilai dirilis secara asinkron lewat `ShouldQueue` (`QUEUE_CONNECTION=database`), dilengkapi lonceng navbar + polling 30 detik dan proteksi IDOR saat menandai dibaca.
+5. **RESTful API (`/api/v1`) dengan Laravel Sanctum:**
+   - Autentikasi Bearer token, API Resource terstandar, dan rate limiting pada login serta endpoint API.
+6. **Halaman Error Kustom & Ketahanan Produksi:**
+   - Tampilan error seragam untuk `403`, `404`, `419`, dan `500` tanpa query database tambahan.
 
-## Queue Database
+### Diferensiasi
+1. **Ekspor & Impor Nilai Massal CSV (`GradeExport`):**
+   - Dosen dapat mengekspor rekap nilai seluruh mahasiswa per mata kuliah ke CSV dan mengimpor nilai/feedback massal per tugas dengan pencatatan riwayat ke tabel `grade_exports`.
+2. **Monitoring Pengumpulan Tugas Dosen & Rekap Nilai:**
+   - Rekap status pengumpulan (`Tepat Waktu`, `Terlambat`, `Belum Kumpul`) dengan pencarian nama/NIM dan filter status, serta tampilan rekap nilai per mata kuliah bebas N+1 query.
 
-Aplikasi menggunakan database queue. Pastikan environment berisi:
+---
 
-```env
-QUEUE_CONNECTION=database
-```
+## Teknologi
 
-Jalankan migration agar tabel `jobs`, `job_batches`, dan `failed_jobs` tersedia:
+- **Backend:** PHP 8.2+ (produksi container PHP 8.4), Laravel 12.x
+- **Database:** SQLite (pengembangan lokal & pengujian) / MySQL 8 (server produksi Railway)
+- **Frontend:** Laravel Blade, Tailwind CSS, Vite
+- **API & Auth:** Laravel Breeze (session web), Laravel Sanctum (Bearer token `/api/v1`)
+- **Background Job & Cache:** Queue driver `database` (`jobs`, `failed_jobs`, `notifications`), Cache driver `database`
+
+---
+
+## Instalasi Lokal
+
+1. Clone repositori dan masuk ke direktori proyek:
+   ```bash
+   git clone https://github.com/LvynePaz/kampuslms-kelompok-A07.git
+   cd kampuslms-kelompok-A07
+   ```
+2. Pasang dependensi PHP dan frontend:
+   ```bash
+   composer install
+   npm install
+   npm run build
+   ```
+3. Salin konfigurasi environment dan buat application key:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *(Secara default `.env.example` memakai `DB_CONNECTION=sqlite`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, dan `QUEUE_CONNECTION=database`. Pastikan file `database/database.sqlite` sudah tersedia jika memakai SQLite.)*
+4. Jalankan migrasi dan seeder data demo/akademik:
+   ```bash
+   php artisan migrate --seed
+   ```
+5. Jalankan server lokal dan worker antrean pada terminal terpisah agar notifikasi diproses:
+   ```bash
+   php artisan serve
+   php artisan queue:work --tries=3 --backoff=10
+   ```
+   *(Atau ubah sementara `QUEUE_CONNECTION=sync` di `.env` lokal jika ingin menguji notifikasi tanpa menyalakan worker.)*
+
+---
+
+## Akun Demo
+
+Akun berikut tersedia dari `DemoAccountSeeder` untuk pengujian lokal dan demo:
+
+| Peran | Email | Password |
+|---|---|---|
+| Admin | `admin@kampuslms.test` | `password` |
+| Dosen | `dosen@kampuslms.test` | `password` |
+| Mahasiswa | `mahasiswa@kampuslms.test` | `password` |
+
+*(Catatan: untuk lingkungan produksi nyata, kredensial default wajib diganti melalui environment atau manajemen user Admin; lihat `docs/deployment.md`.)*
+
+---
+
+## Menjalankan Test
+
+Jalankan seluruh automated test suite PHPUnit:
 
 ```bash
-php artisan migrate
+php artisan test
 ```
 
-Jalankan worker pada terminal terpisah:
+Untuk memeriksa format kode PHP dengan Laravel Pint:
 
 ```bash
-php artisan queue:work database --tries=3 --backoff=10
+./vendor/bin/pint --test
 ```
 
-Perintah untuk memeriksa dan menangani job yang gagal:
+Untuk memeriksa dan memproses job antrean yang gagal saat menjalankan queue worker:
 
 ```bash
-# Menampilkan job yang gagal
 php artisan queue:failed
-
-# Mencoba ulang satu job berdasarkan ID
-php artisan queue:retry <failed-job-id>
-
-# Mencoba ulang seluruh job yang gagal
 php artisan queue:retry all
 ```
 
-Listener notifikasi nilai akan mencoba job hingga 3 kali dengan jeda 10 detik. Jika seluruh percobaan gagal, method `failed()` mencatat detail kegagalan ke log aplikasi. Log dapat diperiksa melalui:
+---
 
-```bash
-php artisan pail
-```
+## Deployment
+
+Aplikasi di-deploy ke **Railway** menggunakan `Dockerfile` berbasis `php:8.4-apache`:
+- Document root diarahkan ke `/var/www/html/public` dengan `mpm_prefork` dan `mod_rewrite` aktif.
+- Variabel proxy (`trustProxies(at: '*')`) dan deteksi `X-Forwarded-Proto` disiapkan untuk terminasi HTTPS Railway.
+- Saat container menyala, startup script menjalankan `config:clear`, `route:clear`, `view:clear`, migrasi & seeder, loop worker `php artisan queue:work --sleep=3 --tries=3 --memory=128`, lalu `apache2-foreground`.
+
+Detail konfigurasi lengkap tersedia di [docs/deployment.md](docs/deployment.md).
+
+---
+
+## Struktur Dokumentasi
+
+- [docs/api.md](docs/api.md) - Kontrak endpoint RESTful API `/api/v1` dan contoh request/response
+- [docs/keamanan.md](docs/keamanan.md) - Pemetaan titik rawan IDOR, storage privat, dan mekanisme pengamanan
+- [docs/performa.md](docs/performa.md) - Pengukuran sebelum/sesudah optimasi N+1, `EXPLAIN`, indexing, dan strategi cache
+- [docs/deployment.md](docs/deployment.md) - Arsitektur server produksi Railway, langkah deployment, dan kendala
+- [docs/debugging.md](docs/debugging.md) - Catatan investigasi bug nyata dan test regresi
+- [docs/integrasi.md](docs/integrasi.md) - Hasil uji alur penuh di server produksi serta catatan perbaikannya
