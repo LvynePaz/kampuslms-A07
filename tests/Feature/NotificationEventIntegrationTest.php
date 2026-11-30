@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Events\AssignmentPublished;
 use App\Events\SubmissionGraded;
+use App\Listeners\SendSubmissionGradedNotification;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Submission;
@@ -283,6 +284,15 @@ class NotificationEventIntegrationTest extends TestCase
                 'feedback' => 'Mantap',
             ])
             ->assertSessionHas('success');
+
+        $this->assertSame(1, $submission->student->notifications()->count());
+    }
+
+    public function test_queued_submission_graded_listener_loads_assignment_without_lazy_loading_error(): void
+    {
+        [, $submission] = $this->makeGradingFixture();
+
+        (new SendSubmissionGradedNotification)->handle(new SubmissionGraded($submission->fresh()));
 
         $this->assertSame(1, $submission->student->notifications()->count());
     }

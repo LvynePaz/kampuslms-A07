@@ -143,12 +143,6 @@
         @endcan
     </div>
 
-    @if (session('success'))
-        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px 18px; border-radius: 12px; margin-bottom: 1.5rem; font-size: 0.92rem; font-weight: 500;">
-            ✓ {{ session('success') }}
-        </div>
-    @endif
-
     <div class="material-card">
         <div class="material-header">
             <div class="course-badge">{{ $course->code }} &bull; {{ $course->name }}</div>
