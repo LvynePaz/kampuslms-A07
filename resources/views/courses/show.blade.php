@@ -672,7 +672,7 @@
                                     <tr>
                                         <th style="width: 50px; text-align: center; white-space: nowrap;">No</th>
                                         <th style="min-width: 220px;">Nama Tugas</th>
-                                        <th style="white-space: nowrap; width: 160px;">Deadline</th>
+                                        <th style="white-space: nowrap; width: 160px;">Tenggat</th>
                                         <th style="white-space: nowrap; width: 180px;">Pengumpulan</th>
                                         <th style="white-space: nowrap; width: 140px; text-align: right;">Aksi</th>
                                     </tr>
@@ -715,7 +715,7 @@
                                     <tr>
                                         <th style="width: 50px; text-align: center; white-space: nowrap;">No</th>
                                         <th style="min-width: 220px;">Nama Tugas</th>
-                                        <th style="white-space: nowrap; width: 160px;">Deadline</th>
+                                        <th style="white-space: nowrap; width: 160px;">Tenggat</th>
                                         <th style="white-space: nowrap; width: 190px;">Status Pengumpulan</th>
                                         <th style="white-space: nowrap; width: 140px; text-align: center;">Nilai Diperoleh</th>
                                         <th style="min-width: 240px;">Catatan / Feedback</th>

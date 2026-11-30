@@ -9,6 +9,8 @@ use App\Models\Course;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
@@ -284,6 +286,36 @@ class NotificationEventIntegrationTest extends TestCase
             ])
             ->assertSessionHas('success');
 
+        $this->assertSame(1, $submission->student->notifications()->count());
+    }
+
+    public function test_database_queue_does_not_crash_when_worker_is_stopped_and_processes_grade_without_lazy_loading_error(): void
+    {
+        config(['queue.default' => 'database']);
+
+        [$lecturer, $submission] = $this->makeGradingFixture();
+
+        $this->actingAs($lecturer)
+            ->post(route('dosen.submissions.grades.store', $submission), [
+                'score' => 88,
+                'feedback' => 'Queued safely',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('grades', [
+            'submission_id' => $submission->id,
+            'score' => 88,
+        ]);
+        $this->assertSame(1, DB::table('jobs')->count());
+        $this->assertSame(0, $submission->student->notifications()->count());
+
+        Artisan::call('queue:work', [
+            'connection' => 'database',
+            '--once' => true,
+        ]);
+
+        $this->assertSame(0, DB::table('jobs')->count());
+        $this->assertSame(0, DB::table('failed_jobs')->count());
         $this->assertSame(1, $submission->student->notifications()->count());
     }
 

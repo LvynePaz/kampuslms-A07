@@ -225,4 +225,41 @@ class SubmissionSecurityTest extends TestCase
         $responseAdmin = $this->actingAs($this->admin)->get(route('submissions.download', $submission));
         $responseAdmin->assertOk();
     }
+
+    public function test_lecturer_can_disable_allow_late_via_web_and_student_view_blocks_upload_form(): void
+    {
+        $this->actingAs($this->dosen)
+            ->post(route('dosen.courses.assignments.store', $this->course), [
+                'title' => 'Tugas Ketat Kemarin',
+                'instructions' => 'Kumpulkan sebelum tenggat.',
+                'due_at' => now()->subDay()->format('Y-m-d\TH:i'),
+                'max_score' => 100,
+                'status' => 'published',
+                'allow_late' => '0',
+            ])
+            ->assertRedirect(route('dosen.courses.show', $this->course));
+
+        $strictAssignment = Assignment::where('title', 'Tugas Ketat Kemarin')->firstOrFail();
+        $this->assertFalse($strictAssignment->allow_late);
+
+        $this->actingAs($this->student1)
+            ->get(route('mahasiswa.assignments.show', $strictAssignment))
+            ->assertOk()
+            ->assertSee('Ditutup')
+            ->assertSee('Batas waktu pengumpulan tugas ini telah berakhir dan tidak menerima pengumpulan susulan.')
+            ->assertDontSee('Kumpulkan Tugas');
+
+        $this->actingAs($this->dosen)
+            ->put(route('dosen.assignments.update', $strictAssignment), [
+                'title' => 'Tugas Ketat Kemarin',
+                'instructions' => 'Sekarang diizinkan terlambat.',
+                'due_at' => now()->subDay()->format('Y-m-d\TH:i'),
+                'max_score' => 100,
+                'status' => 'published',
+                'allow_late' => '1',
+            ])
+            ->assertRedirect(route('dosen.courses.show', $this->course));
+
+        $this->assertTrue($strictAssignment->fresh()->allow_late);
+    }
 }
