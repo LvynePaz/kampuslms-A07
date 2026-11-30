@@ -4,8 +4,6 @@
 **Proyek:** KampusLMS (Kelompok A07)  
 **Topik:** Integrasi Proyek, Uji Ketahanan, Konsistensi, dan Dokumentasi Akhir  
 
----
-
 ## 15.1 READ - Membaca Kode Anggota Lain (Berpasangan dengan Patra Ananda)
 
 Sesuai instruksi wajib Minggu 15, saya berpasangan dengan **Patra Ananda (10241061)** dan membaca serta menelusuri fitur REST API v1 yang disusun dan diperketat oleh Patra agar memahami arsitektur API dan keamanan endpoint secara menyeluruh.
@@ -43,8 +41,6 @@ Sesuai instruksi wajib Minggu 15, saya berpasangan dengan **Patra Ananda (102410
 2. *Bagaimana cara memastikan klien API tidak pernah menerima halaman HTML error Laravel ketika validasi gagal atau akses ditolak?*  
    **Jawaban:** Melalui konfigurasi `$exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson())` beserta custom renderer `ValidationException` dan `HttpExceptionInterface` di `bootstrap/app.php`.
 
----
-
 ## 15.2 BREAK - Uji Ketahanan Aplikasi (BREAK #3 & #8)
 
 | # | Skenario yang Dicoba | Apa yang Terjadi & Tindak Lanjut |
@@ -52,10 +48,15 @@ Sesuai instruksi wajib Minggu 15, saya berpasangan dengan **Patra Ananda (102410
 | **3** | **Tugas dengan tenggat waktu kemarin (`due_at = now()->subDay()`)**, diuji dalam kondisi `allow_late = false` dan `allow_late = true` melalui Web dan API `/api/v1/assignments/{id}/submissions` | - Pada tugas dengan `allow_late = false`: halaman detail tugas Web menyembunyikan form unggah dan menampilkan peringatan penutupan, endpoint Web menolak dengan validation error `file`, dan endpoint API mengembalikan HTTP `422`.<br>- Pada tugas dengan `allow_late = true`: pengumpulan tetap diterima dengan status server `is_late = true` (label `Terlambat`).<br>- **Temuan & Perbaikan:** Form buat/edit tugas Web sebelumnya belum menyediakan checkbox `allow_late` sehingga dosen tidak bisa menonaktifkan pengumpulan terlambat dari UI web. Diperbaiki di `AssignmentController`, `create.blade.php`, `edit.blade.php`, dan `show.blade.php`, lalu diuji lewat `SubmissionSecurityTest`. |
 | **8** | **Matikan queue worker (`php artisan queue:work` dihentikan saat `QUEUE_CONNECTION=database`)**, lalu mahasiswa mengumpulkan tugas dan dosen mempublikasikan tugas / memberi nilai | - **Aplikasi utama tidak crash:** pengumpulan tugas mahasiswa tidak bergantung pada queue sehingga berkas langsung tersimpan di disk privat `local` dan record masuk ke `submissions`. Aksi dosen mempublikasikan tugas atau menyimpan nilai juga tetap merespons sukses, sementara job notifikasi aman mengantre di tabel `jobs`.<br>- **Temuan & Perbaikan:** Saat worker dijalankan kembali pada lingkungan lokal (`Model::preventLazyLoading(! app()->isProduction())`), job `SendSubmissionGradedNotification` sempat memicu `LazyLoadingViolationException` karena hanya memanggil `loadMissing('student')` padahal `GradeReleasedNotification::toDatabase()` membaca `$this->submission->assignment->title`. Diperbaiki dengan `loadMissing(['student', 'assignment'])` dan null-safe fallback, serta diverifikasi lewat `NotificationEventIntegrationTest` (`112 passed, 464 assertions`). |
 
----
+## 15.3 BUILD - Ringkasan Kontribusi Minggu 15 (BUILD #4 & #7)
 
-## 15.3 BUILD - Ringkasan Kontribusi Minggu 15
-
-1. **Dokumentasi Kontrak API (`docs/api.md`):** Menyusun kontrak lengkap seluruh 16 endpoint `/api/v1`, mekanisme Bearer token Sanctum, rate limiting, format paginasi/item, serta status error (`401`, `403`, `404`, `409`, `419`, `422`, `429`).
-2. **Dokumentasi Integrasi & Perbaikan (`docs/integrasi.md`):** Mencatat temuan saat uji alur produksi (BREAK #3, BREAK #8, dan konsistensi istilah `"Tenggat"`) beserta lokasi perbaikan pada kode.
-3. **Perbaikan Kode & Uji Regresi (FIX):** Memperbarui `app/Http/Controllers/AssignmentController.php`, `app/Listeners/SendSubmissionGradedNotification.php`, `app/Notifications/GradeReleasedNotification.php`, serta view Blade `assignments/{create,edit,show}.blade.php` dan `courses/show.blade.php`, dan menambah test regresi di `tests/Feature/SubmissionSecurityTest.php` dan `tests/Feature/NotificationEventIntegrationTest.php`.
+1. **BUILD #4 — Konsistensi Bahasa, Istilah, Format Tanggal, Timezone & Pesan:**
+   - Memastikan konfigurasi `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id` di `config/app.php` dan `.env.example`, serta mengganti `date('d F Y')` menjadi `now()->translatedFormat('d F Y')` di `resources/views/dashboard.blade.php` agar nama bulan terlokalisasi dalam bahasa Indonesia.
+   - Menyeragamkan istilah `"Tenggat"` pada seluruh halaman tugas, mata kuliah, dan rekap nilai (`assignments/{create,edit,show}.blade.php`, `courses/show.blade.php`, `grades/my-grades.blade.php`), menerjemahkan info paginasi di `users/index.blade.php`, serta menambahkan status kebijakan pengumpulan terlambat (`allow_late`) di form web tugas.
+   - Menghilangkan duplikasi banner flash `success`/`status` di 5 view yang sudah memakai `<x-layout>` dan menambahkan dukungan `.alert-warning` di `resources/views/components/layout.blade.php`.
+2. **BUILD #7 — Finalisasi Dokumen API & Teknis:**
+   - Menyusun kontrak lengkap REST API v1 hingga final pada `docs/api.md` (seluruh 16 endpoint `/api/v1`, Bearer token Sanctum, rate limiting, format payload, kode error, dan contoh alur `curl`).
+   - Memfinalisasi `docs/performa.md` (menyelaraskan key cache `DashboardController` serta verifikasi `0` pemanggilan `env()` di luar `config/`).
+   - Memfinalisasi `docs/deployment.md` (menyelaraskan skrip `CMD` `Dockerfile` dengan loop `queue:work`, variabel `APP_TIMEZONE`/`APP_LOCALE`/`CACHE_STORE` Railway, serta catatan storage container ephemeral).
+3. **Dokumentasi Integrasi & Uji Regresi (FIX):**
+   - Mencatat temuan dan perbaikan produksi pada `docs/integrasi.md`, memperbaiki bug lazy loading `SendSubmissionGradedNotification`, serta menambah test regresi di `tests/Feature/SubmissionSecurityTest.php` dan `tests/Feature/NotificationEventIntegrationTest.php`.

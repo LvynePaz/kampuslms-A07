@@ -1,6 +1,6 @@
-# Laporan Pengukuran & Optimasi Performa Aplikasi (Week 11)
+# Laporan Pengukuran & Optimasi Performa Aplikasi (Final — Minggu 15)
 
-Laporan benchmark komparasi performa halaman web pada aplikasi **KampusLMS** sebelum dan sesudah optimasi, verifikasi bebas `env()`, serta strategi caching dashboard.
+Laporan benchmark komparasi performa halaman web pada aplikasi **KampusLMS** sebelum dan sesudah optimasi (Week 11), verifikasi bebas `env()`, strategi caching dashboard, serta validasi final di Minggu 15.
 
 ---
 
@@ -96,7 +96,9 @@ $courseCount = Cache::remember('dashboard.course_count', 3600, fn () => Course::
 $userCount = Cache::remember('dashboard.user_count', 3600, fn () => User::count());
 
 // Cache jumlah mata kuliah personal per user ID (TTL 10 menit)
-$myCourseCount = Cache::remember("dashboard.user_{$user->id}_courses_count", 600, fn () => ...);
+// Role dosen: "dashboard.user_{$user->id}_taught_courses_count"
+// Role mahasiswa: "dashboard.user_{$user->id}_enrolled_courses_count"
+$myCourseCount = Cache::remember("dashboard.user_{$user->id}_enrolled_courses_count", 600, fn () => ...);
 ```
 
 ### 2. Strategi Invalidasi Cache Otomatis:
@@ -128,3 +130,11 @@ Tidak semua data di aplikasi boleh di-cache. Bagian berikut **sengaja tidak di-c
    * *Alasan:* Bersifat *ephemeral* (hanya berlaku 1 request siklus sesi pengguna) sehingga haram di-cache secara global.
 4. **Detail Hak Akses & Sesi Autentikasi Pengguna (`User::role`):**
    * *Alasan:* Perubahan status akun atau pencabutan role harus langsung berdampak seketika demi keamanan otorisasi sistem (*Gate & Policy*).
+
+---
+
+## 8. Verifikasi Final Minggu 15
+
+* **Audit `env()`:** Tetap **0 pemanggilan `env()`** di luar direktori `config/`.
+* **Konfigurasi Timezone & Locale:** `config/app.php` dan `.env.example` terpasang `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id`.
+* **Regresi & Kualitas Kode:** Seluruh automated test pada `php artisan test` lulus beserta pipeline CI di `.github/workflows/ci.yml`.

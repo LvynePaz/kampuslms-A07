@@ -1,8 +1,8 @@
 # Dokumentasi Kontrak REST API v1 — KampusLMS (Kelompok A07)
 
-Dokumen ini mendefinisikan kontrak seluruh endpoint **REST API `/api/v1`** pada aplikasi **KampusLMS (Laravel 12 + Laravel Sanctum)** berdasarkan implementasi aktual pada `routes/api.php`, `app/Http/Controllers/Api/V1/`, `app/Http/Resources/`, `app/Support/ApiResponse.php`, dan `bootstrap/app.php`.
+**Status Dokumen:** Final (Minggu 15)  
 
----
+Dokumen ini mendefinisikan kontrak seluruh endpoint **REST API `/api/v1`** pada aplikasi **KampusLMS (Laravel 12 + Laravel Sanctum)** berdasarkan implementasi aktual pada `routes/api.php`, `app/Http/Controllers/Api/V1/`, `app/Http/Resources/`, `app/Support/ApiResponse.php`, dan `bootstrap/app.php`.
 
 ## 1. Informasi Umum & Autentikasi
 
@@ -21,8 +21,6 @@ Dokumen ini mendefinisikan kontrak seluruh endpoint **REST API `/api/v1`** pada 
 - **Pembatasan Laju Permintaan (Rate Limiting):**
   - **Global API (`throttle:api`):** Maksimal **60 permintaan per menit** per `user_id` (atau per IP jika belum terautentikasi).
   - **Login (`throttle:login`):** Maksimal **5 percobaan per menit** per kombinasi `lowercase(email)|IP`.
-
----
 
 ## 2. Format Standar Respons & Status Error
 
@@ -59,8 +57,6 @@ Seluruh endpoint resource menggunakan pembungkus `App\Support\ApiResponse`:
 | `422 Unprocessable Content` | Validasi input gagal atau pengumpulan melewati tenggat dengan `allow_late = false` | `{"message": "Data yang diberikan tidak valid.", "errors": {"field": ["..."]}}` |
 | `429 Too Many Requests` | Melebihi batas `throttle:login` (5/menit) atau `throttle:api` (60/menit) | `{"message": "Too Many Attempts."}` |
 
----
-
 ## 3. Ringkasan Endpoint `/api/v1`
 
 | Method | Endpoint | Auth | Role / Otorisasi | Keterangan |
@@ -81,8 +77,6 @@ Seluruh endpoint resource menggunakan pembungkus `App\Support\ApiResponse`:
 | `PUT` | `/api/v1/submissions/{id}/grade` | Bearer | `SubmissionPolicy@grade` | Beri atau perbarui nilai submission (dosen/admin) |
 | `GET` | `/api/v1/notifications` | Bearer | Pengguna login | Kotak masuk notifikasi pengguna |
 | `POST` | `/api/v1/notifications/{id}/read` | Bearer | Pemilik notifikasi | Tandai 1 notifikasi telah dibaca |
-
----
 
 ## 4. Spesifikasi Detail Tiap Endpoint
 
@@ -155,8 +149,6 @@ Mengambil detail pengguna tertentu.
 - **Otorisasi:** Hanya `admin` atau pengguna dengan `id` yang sama (`$currentUser->id === $id`).
 - **Respons Sukses (`200 OK`):** Sama seperti `UserResource` pada `/me`.
 - **Error:** `401`, `403` (bukan admin & mengakses user lain), `404` (user tidak ditemukan).
-
----
 
 ### 4.2 Mata Kuliah, Materi, dan Daftar Tugas
 
@@ -277,8 +269,6 @@ Mengambil daftar tugas pada mata kuliah (diurutkan `due_at` desc, 15 item/halama
   ```
 - **Error:** `401`, `403`, `404`, `422` (jika query `status`/`page` tidak valid).
 
----
-
 ### 4.3 Manajemen Tugas (Dosen / Admin)
 
 #### 9) `POST /api/v1/assignments`
@@ -375,8 +365,6 @@ Mengambil daftar submission mahasiswa pada sebuah tugas (urut `submitted_at` des
   ```
 - **Error:** `401`, `403`, `404`.
 
----
-
 ### 4.4 Pengumpulan Tugas & Penilaian
 
 #### 13) `POST /api/v1/assignments/{assignmentId}/submissions`
@@ -428,8 +416,6 @@ Memberi atau memperbarui nilai dan feedback pada submission mahasiswa (`updateOr
   ```
 - **Error:** `401`, `403`, `404`, `422`.
 
----
-
 ### 4.5 Notifikasi
 
 #### 15) `GET /api/v1/notifications`
@@ -472,3 +458,39 @@ Menandai satu notifikasi milik pengguna yang sedang login sebagai telah dibaca (
   }
   ```
 - **Error:** `401`, `404`.
+
+---
+
+## 5. Contoh Alur Pengujian Cepat (`curl`)
+
+```bash
+# 1. Login untuk mendapatkan Bearer token
+TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"mahasiswa@kampuslms.test","password":"password"}' \
+  | php -r 'echo json_decode(file_get_contents("php://stdin"), true)["data"]["token"] ?? "";')
+
+# 2. Cek profil pengguna aktif
+curl -s http://localhost:8000/api/v1/me \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN"
+
+# 3. Lihat daftar mata kuliah & tugas (hanya published untuk mahasiswa)
+curl -s http://localhost:8000/api/v1/courses \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN"
+
+# 4. Kumpulkan berkas tugas (multipart/form-data)
+curl -s -X POST http://localhost:8000/api/v1/assignments/1/submissions \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@jawaban.pdf" \
+  -F "note=Pengumpulan via API"
+
+# 5. Logout (mencabut token)
+curl -s -X POST http://localhost:8000/api/v1/auth/logout \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
