@@ -106,9 +106,9 @@ class SubmissionSecurityTest extends TestCase
         $response->assertRedirect();
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $pastAssignment->id,
-            'user_id'       => $this->student1->id,
+            'user_id' => $this->student1->id,
             'original_name' => 'tugas-terlambat.pdf',
-            'is_late'       => true,
+            'is_late' => true,
         ]);
 
         $submission = Submission::where('assignment_id', $pastAssignment->id)
@@ -156,10 +156,10 @@ class SubmissionSecurityTest extends TestCase
         $courseLecturer = User::factory()->create(['role' => 'dosen']);
         $outsideCourse = Course::factory()->create(['lecturer_id' => $courseLecturer->id]);
         $outsideAssignment = Assignment::factory()->create([
-            'course_id'  => $outsideCourse->id,
+            'course_id' => $outsideCourse->id,
             'created_by' => $courseLecturer->id,
-            'status'     => 'published',
-            'due_at'     => now()->addDays(3),
+            'status' => 'published',
+            'due_at' => now()->addDays(3),
             'allow_late' => false,
         ]);
         $file = UploadedFile::fake()->create('tugas-luar-kelas.pdf', 300, 'application/pdf');
@@ -172,7 +172,7 @@ class SubmissionSecurityTest extends TestCase
         $response->assertForbidden();
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $outsideAssignment->id,
-            'user_id'       => $outsideStudent->id,
+            'user_id' => $outsideStudent->id,
         ]);
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
@@ -224,5 +224,42 @@ class SubmissionSecurityTest extends TestCase
         // Admin bisa unduh
         $responseAdmin = $this->actingAs($this->admin)->get(route('submissions.download', $submission));
         $responseAdmin->assertOk();
+    }
+
+    public function test_lecturer_can_disable_allow_late_via_web_and_student_view_blocks_upload_form(): void
+    {
+        $this->actingAs($this->dosen)
+            ->post(route('dosen.courses.assignments.store', $this->course), [
+                'title' => 'Tugas Ketat Kemarin',
+                'instructions' => 'Kumpulkan sebelum tenggat.',
+                'due_at' => now()->subDay()->format('Y-m-d\TH:i'),
+                'max_score' => 100,
+                'status' => 'published',
+                'allow_late' => '0',
+            ])
+            ->assertRedirect(route('dosen.courses.show', $this->course));
+
+        $strictAssignment = Assignment::where('title', 'Tugas Ketat Kemarin')->firstOrFail();
+        $this->assertFalse($strictAssignment->allow_late);
+
+        $this->actingAs($this->student1)
+            ->get(route('mahasiswa.assignments.show', $strictAssignment))
+            ->assertOk()
+            ->assertSee('Ditutup')
+            ->assertSee('Batas waktu pengumpulan tugas ini telah berakhir dan tidak menerima pengumpulan susulan.')
+            ->assertDontSee('Kumpulkan Tugas');
+
+        $this->actingAs($this->dosen)
+            ->put(route('dosen.assignments.update', $strictAssignment), [
+                'title' => 'Tugas Ketat Kemarin',
+                'instructions' => 'Sekarang diizinkan terlambat.',
+                'due_at' => now()->subDay()->format('Y-m-d\TH:i'),
+                'max_score' => 100,
+                'status' => 'published',
+                'allow_late' => '1',
+            ])
+            ->assertRedirect(route('dosen.courses.show', $this->course));
+
+        $this->assertTrue($strictAssignment->fresh()->allow_late);
     }
 }

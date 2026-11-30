@@ -132,7 +132,7 @@
             @if ($users->hasPages())
                 <nav class="pagination-nav">
                     <span class="pagination-info">
-                        Showing {{ $users->firstItem() }} to {{ $users->lastItem() }} of {{ $users->total() }} results
+                        Menampilkan {{ $users->firstItem() }} sampai {{ $users->lastItem() }} dari {{ $users->total() }} hasil
                     </span>
 
                     <div class="pagination-controls">

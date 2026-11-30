@@ -1,4 +1,4 @@
-# Laporan Deployment Server Produksi (Milestone M4)
+# Laporan Deployment Server Produksi (Final — Minggu 15)
 
 **Proyek:** KampusLMS — Kelompok A07  
 **Mata Kuliah:** SI2514024 - Pemrograman Web (Semester 5)  
@@ -88,11 +88,11 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
 
 EXPOSE 80 8080
 
-# 8. Startup: atur PORT, bersihkan cache, coba migrasi dan seeder, lalu jalankan Apache
-CMD ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && export PORT=\"${PORT:-8080}\"&& sed -i \"s/Listen .*/Listen $PORT/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:.*>/<VirtualHost \\*:$PORT>/\" /etc/apache2/sites-available/000-default.conf && php artisan config:clear && php artisan route:clear && php artisan view:clear && (php artisan migrate --force || true) && (php artisan db:seed --force || true) && exec apache2-foreground"]
+# 8. Script startup: pastikan hanya mpm_prefork aktif, atur PORT dinamis Railway, clear cache, jalankan migrasi & seed, lalu jalankan queue worker dan Apache
+CMD ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && export PORT=\"${PORT:-8080}\" && sed -i \"s/Listen .*/Listen $PORT/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:.*>/<VirtualHost \\*:$PORT>/\" /etc/apache2/sites-available/000-default.conf && php artisan config:clear && php artisan route:clear && php artisan view:clear && (php artisan migrate --force || true) && (php artisan db:seed --force || true) && (sh -c 'while true; do php artisan queue:work --sleep=3 --tries=3 --memory=128; sleep 2; done' &) && exec apache2-foreground"]
 ```
 
-Pada proses startup, aplikasi membersihkan cache konfigurasi, route, dan view. Setelah itu, container mencoba menjalankan migrasi database dan seeder sebelum Apache dijalankan. Kedua perintah tersebut menggunakan `|| true`, sehingga container tetap melanjutkan proses startup meskipun migrasi atau seeder mengalami kegagalan. Oleh karena itu, hasil eksekusinya tetap perlu diperiksa melalui deployment logs Railway.
+Pada proses startup, aplikasi membersihkan cache konfigurasi, route, dan view, lalu mencoba menjalankan migrasi dan seeder (`|| true`), menyalakan background worker `queue:work` dalam loop restart otomatis (`--sleep=3 --tries=3 --memory=128`), dan menjalankan `apache2-foreground`. Karena migrasi/seeder memakai `|| true`, status eksekusinya tetap perlu dipantau melalui deployment logs Railway.
 
 ### Langkah 2: Pembuatan Project Baru di Railway
 
@@ -126,6 +126,8 @@ APP_ENV=production
 APP_KEY=<diatur secara privat di Railway>
 APP_DEBUG=false
 APP_URL=https://kampuslms-kelompok-a07-production.up.railway.app
+APP_TIMEZONE=Asia/Jakarta
+APP_LOCALE=id
 
 DB_CONNECTION=mysql
 DB_HOST=${{MySQL.MYSQLHOST}}
@@ -135,6 +137,7 @@ DB_USERNAME=${{MySQL.MYSQLUSER}}
 DB_PASSWORD=<diatur secara privat di Railway>
 
 SESSION_DRIVER=database
+CACHE_STORE=database
 QUEUE_CONNECTION=database
 FILESYSTEM_DISK=local
 ```
@@ -234,10 +237,9 @@ Berdasarkan catatan pengerjaan deployment kelompok, terdapat beberapa kendala ya
    - Gejala: Tampilan web tidak memiliki styling CSS yang seharusnya.
    - Solusi: Menjalankan `npm run build` untuk menghasilkan aset frontend sebelum aplikasi dikemas ke dalam container, serta memastikan hasil build tersedia di direktori `public/build/`.
 
-6. **Unduh Submission oleh Dosen Menghasilkan 404**
-   - Gejala: Saat Dosen mencoba mengunduh file submission pada aplikasi produksi, muncul pesan `404 File tidak ditemukan`.
-   - Pemeriksaan: Ditemukan kemungkinan ketidaksesuaian antara path file submission yang tersimpan di database dan file fisik pada penyimpanan.
-   - Status: Masalah ini masih memerlukan pemeriksaan dan perbaikan lebih lanjut pada sisi deployment. Pengujian ulang perlu dilakukan setelah perbaikan diterapkan oleh anggota tim yang menangani deployment.
+6. **Unduh Submission oleh Dosen Menghasilkan 404 pada Container Ephemeral**
+   - Gejala: Saat container Railway mengalami redeploy/restart, berkas submission yang sebelumnya diunggah ke disk `local` tidak lagi tersedia di filesystem container baru sehingga unduhan menghasilkan `404`.
+   - Pemeriksaan & Status: Hal ini disebabkan penyimpanan lokal (`storage/app/private`) pada container tanpa *persistent volume* bersifat *ephemeral* saat container dibangun ulang. Pengujian di lokal dan test suite (`SubmissionSecurityTest`) memastikan penyimpanan dan otorisasi unduhan berjalan normal; untuk retensi lintas redeploy di produksi direkomendasikan memasang Railway Volume pada `/var/www/html/storage/app/private`.
 
 Catatan kendala di atas berasal dari dokumentasi dan proses pengerjaan sebelumnya. Hasil deployment terbaru tetap perlu diperiksa melalui Railway logs dan pengujian langsung pada aplikasi produksi.
 
@@ -281,8 +283,15 @@ Pengujian ulang melalui URL produksi masih diperlukan untuk memastikan perubahan
 
 ### 8.3 Catatan Pengujian Produksi
 
-Pada pengujian sebelumnya di Railway, fitur unduh submission oleh Dosen pernah menampilkan pesan `404 File tidak ditemukan`.
+Pada pengujian sebelumnya di Railway, fitur unduh submission oleh Dosen pernah menampilkan pesan `404 File tidak ditemukan` akibat filesystem container tanpa *persistent volume* yang bersifat *ephemeral* setelah container dibangun ulang/restart.
 
-Pemeriksaan menunjukkan adanya kemungkinan ketidaksesuaian antara data submission dan file yang tersimpan. Masalah ini masih perlu ditindaklanjuti oleh anggota tim yang menangani deployment.
+Pengujian ulang pada aplikasi produksi diperlukan setiap kali selesai redeploy untuk memastikan berkas submission dan materi tetap tersedia apabila *persistent volume* digunakan.
 
-Pengujian ulang pada aplikasi produksi diperlukan untuk memastikan file submission dapat diunduh dengan benar, termasuk setelah container mengalami restart atau redeployment.
+---
+
+## 9. Ringkasan Pembaruan Final Minggu 15
+
+1. **Timezone & Bahasa Aplikasi:** `config/app.php` dan `.env.example` telah diseragamkan ke `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id`.
+2. **Halaman Error Kustom Produksi:** Halaman `403`, `404`, `419`, dan `500` telah diseragamkan melalui `resources/views/errors/_page.blade.php` bebas query database.
+3. **Antrean Worker Resilien:** `Dockerfile` menjalankan loop `php artisan queue:work --sleep=3 --tries=3 --memory=128` agar notifikasi tugas dan nilai tetap berjalan otomatis di latar belakang, sementara penghapusan `EventServiceProvider` mencegah pengiriman notifikasi ganda.
+4. **CI & Pengujian Otomatis:** Pipeline `.github/workflows/ci.yml` menjalankan `php artisan test` secara otomatis pada setiap push/PR.

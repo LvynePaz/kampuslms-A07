@@ -124,6 +124,7 @@ class AssignmentController extends Controller
             'instructions' => ['nullable', 'string'],
             'due_at' => ['required', 'date'],
             'max_score' => ['required', 'integer', 'between:1,100'],
+            'allow_late' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:draft,published'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
@@ -131,6 +132,9 @@ class AssignmentController extends Controller
             'max_score.required' => 'Nilai maksimal wajib diisi.',
         ]);
 
+        $validated['allow_late'] = $request->has('allow_late')
+            ? $request->boolean('allow_late')
+            : true;
         $validated['created_by'] = $request->user()->id;
 
         $assignment = $course->assignments()->create($validated);
@@ -162,12 +166,17 @@ class AssignmentController extends Controller
             'instructions' => ['nullable', 'string'],
             'due_at' => ['required', 'date'],
             'max_score' => ['required', 'integer', 'between:1,100'],
+            'allow_late' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:draft,published'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
             'due_at.required' => 'Batas waktu pengumpulan wajib diisi.',
             'max_score.required' => 'Nilai maksimal wajib diisi.',
         ]);
+
+        if ($request->has('allow_late')) {
+            $validated['allow_late'] = $request->boolean('allow_late');
+        }
 
         $previousStatus = $assignment->status;
         $updated = $assignment->update($validated);

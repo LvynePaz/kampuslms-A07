@@ -25,7 +25,7 @@ class GradeReleasedNotification extends Notification
 
         return [
             'submission_id' => $this->submission->id,
-            'title' => $this->submission->assignment?->title,
+            'title' => $this->submission->assignment?->title ?? 'Tugas',
         ];
     }
 }

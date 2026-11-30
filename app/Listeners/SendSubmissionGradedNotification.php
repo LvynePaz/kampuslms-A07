@@ -19,9 +19,12 @@ class SendSubmissionGradedNotification implements ShouldQueue
 
     public function handle(SubmissionGraded $event): void
     {
-        $submission = $event->submission->loadMissing('student');
+        $relations = $event->submission->exists ? ['student', 'assignment'] : ['student'];
+        $submission = $event->submission->loadMissing($relations);
 
-        $submission->student->notify(new GradeReleasedNotification($submission));
+        if ($submission->student) {
+            $submission->student->notify(new GradeReleasedNotification($submission));
+        }
     }
 
     public function failed(SubmissionGraded $event, Throwable $exception): void
