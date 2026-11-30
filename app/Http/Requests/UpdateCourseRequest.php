@@ -11,7 +11,6 @@ class UpdateCourseRequest extends FormRequest
 {
     /**
      * Tentukan apakah pengguna berhak membuat request ini.
-     * TODO (minggu 7): ganti dengan Policy untuk memeriksa role admin.
      */
     public function authorize(): bool
     {
