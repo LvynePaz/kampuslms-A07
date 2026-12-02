@@ -45,8 +45,11 @@
 
         .mascot-image {
             max-height: 290px;
+            max-width: 100%;
             width: auto;
+            height: auto;
             object-fit: contain;
+            flex: 0 0 auto;
             filter: drop-shadow(0 14px 22px rgba(10, 30, 20, 0.38));
             transition: transform 0.25s ease;
         }
@@ -64,8 +67,8 @@
             .split-visual {
                 width: 100%;
                 box-sizing: border-box;
-                padding: 1.75rem 1.5rem 1.25rem;
-                min-height: 280px;
+                padding: 1rem 1rem 0.75rem;
+                min-height: 0;
             }
 
             .split-form {
@@ -74,8 +77,13 @@
                 padding: 2rem 1.5rem;
             }
 
+            .mascot-container {
+                margin-top: 0.4rem;
+                margin-bottom: 0;
+            }
+
             .mascot-image {
-                max-height: 500px;
+                max-height: 125px;
             }
         }
     </style>
