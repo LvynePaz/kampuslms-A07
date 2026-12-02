@@ -250,6 +250,7 @@
         /* TABEL PESERTA & NILAI */
         .lms-table-wrap {
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid rgba(45, 74, 62, 0.1);
             border-radius: 12px;
             background: #ffffff;
@@ -304,7 +305,52 @@
             }
             .task-week-grid {
                 grid-template-columns: 1fr;
+                gap: 0.75rem;
+                margin-top: 0.75rem;
             }
+            .task-week-card {
+                padding: 1rem 0.95rem;
+                border-top-width: 3px;
+            }
+            .task-week-badge {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+                margin-bottom: 0.6rem;
+            }
+            .task-week-title {
+                font-size: 0.98rem;
+                line-height: 1.3;
+                margin-bottom: 0.35rem;
+            }
+            .task-week-meta {
+                font-size: 0.76rem;
+                gap: 3px;
+                margin-bottom: 0.8rem;
+            }
+            .task-week-footer {
+                padding-top: 0.65rem;
+                gap: 0.4rem;
+            }
+            .task-week-footer > span,
+            .task-week-footer > a {
+                font-size: 0.74rem !important;
+                padding: 3px 8px !important;
+            }
+            .lms-table {
+                width: max-content;
+                min-width: 800px;
+            }
+        }
+
+        .lecturer-avatar {
+            flex: 0 0 50px;
+            aspect-ratio: 1;
+        }
+
+        .lecturer-contact {
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
     </style>
 
@@ -596,10 +642,10 @@
                 {{-- Dosen Pengampu --}}
                 <div class="section-title">Dosen Pengampu</div>
                 <div style="background: #f7f9f7; border: 1px solid rgba(45, 74, 62, 0.1); border-radius: 12px; padding: 1.25rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
-                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #2d4a3e; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700;">
+                    <div class="lecturer-avatar" style="width: 50px; height: 50px; border-radius: 50%; background: #2d4a3e; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700;">
                         {{ strtoupper(substr($course->lecturer?->name ?? 'D', 0, 1)) }}
                     </div>
-                    <div>
+                    <div class="lecturer-contact">
                         <div style="font-weight: 700; color: #1a2f25; font-size: 1.05rem;">
                             {{ $course->lecturer?->name ?? 'Belum Ditugaskan' }}
                         </div>

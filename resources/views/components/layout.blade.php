@@ -772,13 +772,23 @@
                 width: 100%;
                 flex: 1 1 100%;
                 text-align: center;
+                min-height: 44px;
             }
 
-            .table-card {
+            .filter-bar select {
+                text-align: left;
+            }
+
+            .table-card,
+            .lms-table-wrap,
+            .recap-table-wrap,
+            .monitoring-table-wrap {
                 overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
             }
 
-            table {
+            table:not(.is-empty) {
+                width: max-content;
                 min-width: 800px;
             }
 
