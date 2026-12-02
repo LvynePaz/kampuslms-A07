@@ -2,9 +2,7 @@
 
 **Proyek:** KampusLMS — Kelompok A07  
 **Mata Kuliah:** SI2514024 - Pemrograman Web (Semester 5)  
-**URL Railway yang dicatat:** [KampusLMS](https://kampuslms-kelompok-a07-production.up.railway.app)
-
-Keterjangkauan URL dan status deployment saat ini belum diverifikasi dalam pembaruan dokumentasi ini.
+**URL Railway:** [KampusLMS](https://kampuslms-kelompok-a07-production.up.railway.app)
 
 ---
 

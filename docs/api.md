@@ -8,7 +8,7 @@ Dokumen ini mendefinisikan kontrak seluruh endpoint **REST API `/api/v1`** pada 
 
 - **Base URL:**
   - Lokal: `http://localhost:8000/api/v1`
-  - URL Railway yang tercatat/pernah digunakan: `https://kampuslms-kelompok-a07-production.up.railway.app/api/v1` (status produksi dan keterjangkauannya saat ini belum diverifikasi)
+  - URL Railway yang tercatat/pernah digunakan: `https://kampuslms-kelompok-a07-production.up.railway.app/api/v1`
 - **Format Data:**
   - Umum: `Accept: application/json` dan `Content-Type: application/json`
   - Unggah berkas tugas: `Accept: application/json` dan `Content-Type: multipart/form-data`
