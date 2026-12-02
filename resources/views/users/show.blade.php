@@ -17,7 +17,7 @@
         .profile-actions a { border-radius: 8px; font-size: .8rem; font-weight: 700; padding: .65rem .9rem; text-decoration: none; }
         .profile-edit { background: #2d4a3e; color: #fff; }
         .profile-close { background: #e8f1ec; color: #2d4a3e; }
-        @media (max-width: 600px) { .profile-head, .profile-body { padding: 1.25rem; } .profile-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) { .profile-head, .profile-body { padding: 1rem; } .profile-head h1 { font-size: 1.12rem; } .profile-avatar { width: 46px; height: 46px; font-size: 1.15rem; } .profile-grid { grid-template-columns: 1fr; } }
     </style>
 
     <div class="user-detail">

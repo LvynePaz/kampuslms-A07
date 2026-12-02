@@ -120,6 +120,50 @@
             background: #fff8e1;
             color: #f57f17;
         }
+
+        @media (max-width: 640px) {
+            .back-link {
+                font-size: 0.82rem;
+                margin-bottom: 0.9rem;
+            }
+            .assignment-card {
+                border-radius: 14px;
+            }
+            .assignment-header {
+                padding: 1.2rem 1rem;
+            }
+            .course-badge {
+                font-size: 0.7rem;
+                padding: 3px 9px;
+                margin-bottom: 0.6rem;
+            }
+            .assignment-header h1 {
+                font-size: 1.18rem;
+                line-height: 1.3;
+            }
+            .assignment-body {
+                padding: 1.1rem 1rem;
+            }
+            .info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.65rem;
+                margin-bottom: 1.25rem;
+            }
+            .info-item {
+                padding: 0.75rem 0.8rem;
+            }
+            .info-item .label {
+                font-size: 0.66rem;
+            }
+            .info-item .value {
+                font-size: 0.86rem;
+            }
+            .instruction-box {
+                font-size: 0.85rem;
+                padding: 0.85rem 1rem;
+                line-height: 1.55;
+            }
+        }
     </style>
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">

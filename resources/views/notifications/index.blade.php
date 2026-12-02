@@ -32,6 +32,7 @@
             padding: 3px 10px;
             border-radius: 999px;
             border: 1px solid rgba(45, 74, 62, 0.2);
+            white-space: nowrap;
         }
 
         .btn-mark-all {
@@ -228,6 +229,74 @@
             font-size: 0.9rem;
             max-width: 420px;
             margin: 0 auto;
+        }
+
+        @media (max-width: 640px) {
+            .notif-header {
+                gap: 0.65rem;
+                margin-bottom: 1.1rem;
+                padding-bottom: 0.75rem;
+            }
+
+            .notif-title-group {
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+
+            .notif-title {
+                font-size: 1.15rem;
+            }
+
+            .notif-counter-badge {
+                font-size: 0.72rem;
+                padding: 2px 8px;
+            }
+
+            .btn-mark-all {
+                font-size: 0.78rem;
+                padding: 6px 12px;
+            }
+
+            .notif-card {
+                padding: 0.85rem;
+                gap: 0.75rem;
+                border-radius: 10px;
+            }
+
+            .notif-icon-box {
+                width: 34px;
+                height: 34px;
+                border-radius: 8px;
+            }
+
+            .notif-icon-box svg {
+                width: 17px;
+                height: 17px;
+            }
+
+            .notif-course-tag {
+                font-size: 0.66rem;
+                padding: 2px 6px;
+            }
+
+            .notif-time {
+                font-size: 0.7rem;
+            }
+
+            .notif-card-title {
+                font-size: 0.88rem;
+                line-height: 1.35;
+            }
+
+            .notif-card-message {
+                font-size: 0.78rem;
+                margin-bottom: 0.55rem;
+            }
+
+            .btn-notif-action {
+                font-size: 0.76rem;
+                padding: 5px 10px;
+            }
         }
     </style>
 

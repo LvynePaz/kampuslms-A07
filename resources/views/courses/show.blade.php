@@ -288,54 +288,78 @@
 
         @media (max-width: 640px) {
             .detail-header {
-                padding: 1.4rem 1.15rem 1.15rem;
+                padding: 1.25rem 1rem 1rem;
             }
             .detail-header h1 {
-                font-size: 1.35rem;
+                font-size: 1.18rem;
+                line-height: 1.3;
+            }
+            .detail-header .meta {
+                font-size: 0.78rem;
+                gap: 0.65rem;
             }
             .detail-body {
-                padding: 1.25rem 1.15rem;
+                padding: 1.1rem 0.95rem;
             }
             .course-tabs-bar {
-                padding: 0 0.75rem;
+                padding: 0 0.5rem;
             }
             .course-tab-item {
-                padding: 0.8rem 0.95rem;
-                font-size: 0.88rem;
+                padding: 0.72rem 0.85rem;
+                font-size: 0.82rem;
+            }
+            .info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.65rem;
+                margin-bottom: 1.25rem;
+            }
+            .info-item {
+                padding: 0.75rem 0.85rem;
+            }
+            .info-item .label {
+                font-size: 0.68rem;
+            }
+            .info-item .value {
+                font-size: 0.9rem;
             }
             .task-week-grid {
-                grid-template-columns: 1fr;
-                gap: 0.75rem;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.65rem;
                 margin-top: 0.75rem;
             }
             .task-week-card {
-                padding: 1rem 0.95rem;
+                padding: 0.8rem 0.7rem;
+                border-radius: 12px;
                 border-top-width: 3px;
             }
             .task-week-badge {
-                width: 36px;
-                height: 36px;
-                font-size: 1.1rem;
-                margin-bottom: 0.6rem;
+                width: 32px;
+                height: 32px;
+                font-size: 0.92rem;
+                border-radius: 8px;
+                margin-bottom: 0.5rem;
             }
             .task-week-title {
-                font-size: 0.98rem;
+                font-size: 0.82rem;
                 line-height: 1.3;
                 margin-bottom: 0.35rem;
             }
             .task-week-meta {
-                font-size: 0.76rem;
-                gap: 3px;
-                margin-bottom: 0.8rem;
+                font-size: 0.68rem;
+                gap: 2px;
+                margin-bottom: 0.65rem;
             }
             .task-week-footer {
-                padding-top: 0.65rem;
-                gap: 0.4rem;
+                padding-top: 0.55rem;
+                gap: 0.35rem;
+                flex-wrap: wrap;
             }
             .task-week-footer > span,
-            .task-week-footer > a {
-                font-size: 0.74rem !important;
-                padding: 3px 8px !important;
+            .task-week-footer > a,
+            .task-week-footer a,
+            .task-week-footer button {
+                font-size: 0.7rem !important;
+                padding: 3px 7px !important;
             }
             .lms-table {
                 width: max-content;

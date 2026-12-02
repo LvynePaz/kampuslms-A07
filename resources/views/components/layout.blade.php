@@ -751,11 +751,21 @@
             }
 
             .main-content {
-                padding: 1.25rem 0.9rem;
+                padding: 1rem 0.85rem;
             }
 
             .header-title-area h1 {
-                font-size: 1.4rem;
+                font-size: 1.25rem;
+            }
+
+            .header-title-area p {
+                font-size: 0.8rem;
+            }
+
+            .btn-add,
+            .btn-primary {
+                font-size: 0.82rem;
+                padding: 8px 12px;
             }
 
             input,

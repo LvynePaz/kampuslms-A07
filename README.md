@@ -1,147 +1,138 @@
-# KampusLMS - Kelompok A07
+# KampusLMS — Kelompok A07
 
-Aplikasi Learning Management System (LMS) perkuliahan berbasis **Laravel 12** untuk mata kuliah **SI2514024 - Pemrograman Web** (Semester 5, Ganjil 2026/2027).
+**KampusLMS (Learning Management System)** adalah aplikasi web manajemen pembelajaran akademik berbasis **Laravel 12** untuk mata kuliah **SI2514024 - Pemrograman Web** (Semester 5, Ganjil 2026/2027) yang menangani pengelolaan pengguna, mata kuliah, distribusi materi privat, pengumpulan dan penilaian tugas, notifikasi asinkron, serta REST API untuk integrasi eksternal.
 
-**Aplikasi Live (HTTPS):** [https://kampuslms-kelompok-a07-production.up.railway.app](https://kampuslms-kelompok-a07-production.up.railway.app)
+* **Tautan aplikasi live:** [https://kampuslms-kelompok-a07-production.up.railway.app](https://kampuslms-kelompok-a07-production.up.railway.app)
+* **Status:** Live (HTTPS / SSL aktif di Railway.app)
 
 ---
 
 ## Anggota
 
-Pembagian kontribusi berikut disusun sesuai riwayat commit di repositori (`git shortlog -sn`):
+Tabel berikut mencerminkan pembagian peran dan kontribusi nyata berdasarkan riwayat repositori (`git shortlog -sn --branches` / `git shortlog -sn HEAD`):
 
-| Nama | NIM | Akun Git (`git shortlog`) | Bagian yang Dikerjakan |
-|---|---|---|---|
-| **Patra Ananda** | 10241061 | `Traa897`, `Patralysne` | Arsitektur deployment Railway (`Dockerfile`, HTTPS proxy, worker loop), fitur penilaian idempotent & diferensiasi ekspor/impor CSV (`GradeExport`), optimasi N+1 rekap nilai, otorisasi API Policy/Gate, seeder akademik, halaman login & error kustom (`403`, `404`, `419`, `500`), perbaikan notifikasi ganda/link detail & flash banner ganda |
-| **Nabil Hafidz Mubarok** | 10241055 | `10241055-cpu`, `nabilh4fidz-png`, `Nabil Barok` | Lonceng notifikasi navbar, kotak masuk notifikasi & polling `unread-count` (`NotificationController`), caching statistik dashboard (`DashboardController`), konfigurasi database queue & benchmark performa, toggle `allow_late` web, konsistensi istilah/tanggal, serta dokumentasi kontrak API (`docs/api.md`) |
-| **Nur Diah Indah Claryza** | 10241059 | `winniendah`, `Indah_59`, `Nur Diah Indah Claryza` | Halaman monitoring pengumpulan tugas dosen (`AssignmentController@submissions` + pencarian & filter status), penanganan retry & logging error pada queue listener (`$tries`, `$backoff`, `failed()`), migrasi index performa database, serta dokumentasi keamanan deployment & performa |
-| **Nova Kartika Candra** | 10241057 | `novakrtkaa`, `Nova Kartika Candra` | Event, listener, dan notifikasi database (`AssignmentPublished`, `SubmissionGraded`, `NewAssignmentNotification`, `GradeReleasedNotification`), pembersihan berkas fisik aman pada penghapusan submission/assignment/course (anti storage leak), optimasi query `withCount` course/assignment, QA navigasi mobile, dan feature test keamanan (`SubmissionSecurityTest`) |
+| No | Nama & NIM | Akun Git / GitHub | Jumlah Commit | Peran Utama | Rincian Tanggung Jawab & Kontribusi Nyata |
+|:--:|---|---|:---:|---|---|
+| 1 | **Patra Ananda**<br>`10241061` | `Traa897` / `Patralysne` | 154 | **Lead Backend, Security & DevOps Engineer** | • **DevOps & Deployment:** Arsitektur deployment Railway (`Dockerfile`, Apache + PHP 8.4, HTTPS `trustProxies`, startup worker loop) dan `docs/deployment.md`.<br>• **Fitur & Performa:** Sistem penilaian idempotent & fitur diferensiasi ekspor/impor CSV (`GradeController`, `GradeExport`), optimasi N+1 rekap nilai, seeder akademik, validasi deadline & email domain `@kampuslms.test`, serta rekap nilai admin.<br>• **Keamanan & UI:** Otorisasi API Policy/Gate, halaman login & error kustom (`403`, `404`, `419`, `500`), perbaikan notifikasi ganda & flash banner ganda, serta responsivitas mobile. |
+| 2 | **Nabil Hafidz Mubarok**<br>`10241055` | `10241055-cpu` / `nabilh4fidz-png` / `Nabil Barok` | 83 | **Backend, API & Performance Engineer** | • **Notifikasi & Cache:** Lonceng notifikasi navbar, kotak masuk & polling `unread-count` (`NotificationController`), caching statistik dashboard (`DashboardController`) dengan invalidasi otomatis, serta konfigurasi database queue.<br>• **Performa & Konsistensi:** Benchmark query sebelum/sesudah (`docs/performa.md`), penambahan opsi `allow_late` pada form web tugas, penyeragaman istilah dan format tanggal lokal.<br>• **REST API & Docs:** Penyusunan dan dokumentasi kontrak REST API `/api/v1` (`docs/api.md`). |
+| 3 | **Nur Diah Indah Claryza**<br>`10241059` | `winniendah` / `Indah_59` / `Nur Diah Indah Claryza` | 59 | **Backend Feature, Queue & Security Support** | • **Monitoring Tugas:** Halaman status pengumpulan tugas dosen (`AssignmentController@submissions` beserta pencarian nama/NIM dan filter status).<br>• **Queue & Database:** Penanganan retry & logging error pada queue listener (`$tries`, `$backoff`, `failed()`), serta migrasi indeks performa database (`2026_11_01_000090_add_performance_indexes.php`).<br>• **Docs & Audit:** Penyusunan dokumentasi keamanan (`docs/keamanan.md`) dan audit performa. |
+| 4 | **Nova Kartika Candra**<br>`10241057` | `novakrtkaa` / `Nova Kartika Candra` | 37 | **Notification Events, Storage Security & QA Tester** | • **Event & Notifikasi:** Implementasi event, listener, dan notifikasi database (`AssignmentPublished`, `SubmissionGraded`, `NewAssignmentNotification`, `GradeReleasedNotification`).<br>• **Keamanan Berkas & Query:** Pembersihan berkas fisik aman pada penghapusan submission, assignment, dan course (mencegah *storage leak*), serta optimasi query `withCount` course/assignment.<br>• **Testing & QA:** Feature test keamanan (`SubmissionSecurityTest`) dan QA navigasi mobile. |
+
+> **Catatan `git shortlog`:** Angka di atas tercatat dari `git shortlog -sn --branches` pada branch aktif sebelum commit pembaruan ini: `Traa897` (114) + `Patralysne` (40) = `154`; `10241055-cpu` (49) + `nabilh4fidz-png` (20) + `Nabil Barok` (14) = `83`; `winniendah` (35) + `Indah_59` (14) + `Nur Diah Indah Claryza` (10) = `59`; `novakrtkaa` (29) + `Nova Kartika Candra` (8) = `37`.
 
 ---
 
 ## Fitur
 
 ### Wajib
-1. **Autentikasi & Kontrol Akses 3 Peran (`admin`, `dosen`, `mahasiswa`):**
-   - Manajemen pengguna dan mata kuliah terpusat oleh Admin (registrasi mandiri publik dinonaktifkan).
-   - Otorisasi berbasis middleware role, Gate, dan Policy (`CoursePolicy`, `MaterialPolicy`, `AssignmentPolicy`, `SubmissionPolicy`, `GradePolicy`) untuk mencegah IDOR.
-2. **Manajemen Materi & Tugas Perkuliahan:**
-   - Unggah materi bertipe berkas privat atau tautan eksternal (`MaterialController`).
-   - Pembuatan tugas berstatus `draft`/`published`, batas waktu (`due_at`), dan kebijakan keterlambatan (`allow_late`).
-3. **Pengumpulan Berkas Privat & Penilaian Idempotent:**
-   - Penyimpanan berkas di disk privat `local` (`storage/app/private/`) dengan nama acak hash (anti path traversal dan kebocoran URL publik) serta validasi MIME.
-   - Perhitungan `is_late` mutlak di sisi server (`now()->gt($assignment->due_at)`).
-   - Pengumpulan ulang dan pemberian nilai bersifat idempotent (`updateOrCreate`) dan langsung membersihkan berkas lama di disk.
-4. **Notifikasi In-App Asinkron (Queue):**
-   - Pengiriman notifikasi tugas dipublikasikan dan nilai dirilis secara asinkron lewat `ShouldQueue` (`QUEUE_CONNECTION=database`), dilengkapi lonceng navbar + polling 30 detik dan proteksi IDOR saat menandai dibaca.
-5. **RESTful API (`/api/v1`) dengan Laravel Sanctum:**
-   - Autentikasi Bearer token, API Resource terstandar, dan rate limiting pada login serta endpoint API.
-6. **Halaman Error Kustom & Ketahanan Produksi:**
-   - Tampilan error seragam untuk `403`, `404`, `419`, dan `500` tanpa query database tambahan.
+* **F1 — Autentikasi & Role:** Login, logout, lupa/reset kata sandi, *rate limiting* percobaan login (`throttle:login`), serta pembatasan akses 3 peran (`admin`, `dosen`, `mahasiswa`) via middleware role, Gate, dan Policy (`CoursePolicy`, `MaterialPolicy`, `AssignmentPolicy`, `SubmissionPolicy`, `GradePolicy`).
+* **F2 — Manajemen Pengguna:** Admin melakukan CRUD pengguna, menetapkan peran secara eksplisit (anti mass assignment), dan membatasi domain email akun baru/edit ke `@kampuslms.test`.
+* **F3 — Mata Kuliah:** Admin melakukan CRUD mata kuliah serta menugaskan dosen pengampu (`lecturer_id`).
+* **F4 — Enrollment:** Admin dan dosen pengampu mengelola pendaftaran mahasiswa; mahasiswa hanya melihat mata kuliah yang diikutinya.
+* **F5 — Materi:** Dosen mengunggah materi (berkas PDF/PPTX/DOCX di disk privat `local` atau tautan eksternal); mahasiswa dapat mengunduh dan mempratinjau berkas secara aman lewat Policy.
+* **F6 — Tugas:** Dosen membuat tugas berstatus `draft`/`published` dengan batas waktu (`due_at` tidak boleh di masa lalu) dan opsi `allow_late`; mahasiswa mengumpulkan berkas dengan status otomatis (`belum` / `terkumpul` / `terlambat` dihitung jam server) serta revisi idempotent (`updateOrCreate`).
+* **F7 — Penilaian:** Dosen pengampu memberikan nilai dan umpan balik secara idempotent (`updateOrCreate`); mahasiswa hanya melihat nilainya sendiri.
+* **F8 — Rekap Nilai:** Halaman rekap nilai per mata kuliah (tampilan dosen & admin) dan riwayat nilai per mahasiswa (`GradeController@myGrades`).
+* **F9 — Notifikasi:** Notifikasi in-app saat tugas dipublikasikan dan saat nilai keluar, diproses secara asinkron lewat *database queue* (`ShouldQueue`) dengan lonceng navbar, polling 30 detik, dan proteksi IDOR saat menandai dibaca.
+* **F10 — Dashboard:** Ringkasan akademik sesuai peran masing-masing pengguna dengan caching statistik (`Cache::remember`) dan invalidasi otomatis via lifecycle hook model.
 
 ### Diferensiasi
-1. **Ekspor & Impor Nilai Massal CSV (`GradeExport`):**
-   - Dosen dapat mengekspor rekap nilai seluruh mahasiswa per mata kuliah ke CSV dan mengimpor nilai/feedback massal per tugas dengan pencatatan riwayat ke tabel `grade_exports`.
-2. **Monitoring Pengumpulan Tugas Dosen & Rekap Nilai:**
-   - Rekap status pengumpulan (`Tepat Waktu`, `Terlambat`, `Belum Kumpul`) dengan pencarian nama/NIM dan filter status, serta tampilan rekap nilai per mata kuliah bebas N+1 query.
+* **Ekspor & Impor Nilai Massal CSV (`GradeExport`):** Dosen dapat mengekspor rekap nilai seluruh mahasiswa per mata kuliah ke CSV (dengan proteksi CSV formula injection) dan mengimpor nilai/feedback massal per tugas, disertai pencatatan riwayat ke tabel `grade_exports`.
+* **Monitoring Pengumpulan Tugas Dosen:** Rekap status pengumpulan (`Sudah mengumpulkan`, `Terlambat`, `Belum mengumpulkan`) dengan pencarian nama/NIM, filter status, serta pratinjau berkas inline di browser.
 
 ---
 
 ## Teknologi
 
-- **Backend:** PHP 8.2+ (produksi container PHP 8.4), Laravel 12.x
-- **Database:** SQLite (pengembangan lokal & pengujian) / MySQL 8 (server produksi Railway)
-- **Frontend:** Laravel Blade, Tailwind CSS, Vite
-- **API & Auth:** Laravel Breeze (session web), Laravel Sanctum (Bearer token `/api/v1`)
-- **Background Job & Cache:** Queue driver `database` (`jobs`, `failed_jobs`, `notifications`), Cache driver `database`
+Laravel 12 (`^12.0`), PHP (`^8.2`, produksi `8.4`), MySQL 8 (produksi) / SQLite (pengembangan lokal & test), **Blade** (Blade Template + Tailwind CSS + Vite), **Laravel Sanctum** (Bearer token `/api/v1`), **queue database** (`QUEUE_CONNECTION=database`), PHPUnit (`^11.5`), Laravel Pint (`^1.13`), dan Laravel Debugbar (`^4.4`).
 
 ---
 
-## Instalasi Lokal
+## Instalasi lokal
 
-1. Clone repositori dan masuk ke direktori proyek:
+1. **Clone repositori dan masuk ke direktori proyek:**
    ```bash
    git clone https://github.com/LvynePaz/kampuslms-kelompok-A07.git
    cd kampuslms-kelompok-A07
    ```
-2. Pasang dependensi PHP dan frontend:
+2. **Install dependensi PHP dan Node.js:**
    ```bash
    composer install
-   npm install
-   npm run build
+   npm install && npm run build
    ```
-3. Salin konfigurasi environment dan buat application key:
+3. **Konfigurasi file `.env`:**
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-   *(Secara default `.env.example` memakai `DB_CONNECTION=sqlite`, `APP_TIMEZONE=Asia/Makassar`, `APP_LOCALE=id`, dan `QUEUE_CONNECTION=database`. Pastikan file `database/database.sqlite` sudah tersedia jika memakai SQLite.)*
-4. Jalankan migrasi dan seeder data demo/akademik:
+   *(Secara default `.env.example` memakai `DB_CONNECTION=sqlite`, `APP_TIMEZONE=Asia/Makassar`, `APP_LOCALE=id`, dan `QUEUE_CONNECTION=database`. Pastikan berkas `database/database.sqlite` tersedia jika memakai SQLite.)*
+4. **Jalankan migrasi dan seeder:**
    ```bash
-   php artisan migrate --seed
+   php artisan migrate:fresh --seed
    ```
-5. Jalankan server lokal dan worker antrean pada terminal terpisah agar notifikasi diproses:
+5. **Jalankan server lokal dan queue worker pada terminal terpisah:**
    ```bash
    php artisan serve
    php artisan queue:work --tries=3 --backoff=10
    ```
-   *(Atau ubah sementara `QUEUE_CONNECTION=sync` di `.env` lokal jika ingin menguji notifikasi tanpa menyalakan worker.)*
 
 ---
 
-## Akun Demo
+## Akun demo
 
-Akun berikut tersedia dari `DemoAccountSeeder` untuk pengujian lokal dan demo:
+Seluruh akun demo di bawah ini dibuat oleh `DemoAccountSeeder` untuk pengujian lokal dan demo:
 
-| Peran | Email | Password |
+| Peran | Email | Kata Sandi |
 |---|---|---|
 | Admin | `admin@kampuslms.test` | `password` |
 | Dosen | `dosen@kampuslms.test` | `password` |
 | Mahasiswa | `mahasiswa@kampuslms.test` | `password` |
 
-*(Catatan: untuk lingkungan produksi nyata, kredensial default wajib diganti melalui environment atau manajemen user Admin; lihat `docs/deployment.md`.)*
+Seeder khusus 3 akun demo (aman dijalankan ulang):
+```bash
+php artisan db:seed --class=DemoAccountSeeder --force
+```
+
+*(Catatan: untuk lingkungan produksi nyata, kredensial default wajib diganti melalui environment atau manajemen user Admin; lihat [`docs/deployment.md`](docs/deployment.md).)*
 
 ---
 
-## Menjalankan Test
+## Menjalankan test
 
-Jalankan seluruh automated test suite PHPUnit:
+Pengujian otomatis PHPUnit menggunakan SQLite in-memory (diatur di `phpunit.xml`):
 
 ```bash
 php artisan test
 ```
 
-Untuk memeriksa format kode PHP dengan Laravel Pint:
-
+Pemeriksaan gaya kode dengan Laravel Pint:
 ```bash
 ./vendor/bin/pint --test
 ```
 
-Untuk memeriksa dan memproses job antrean yang gagal saat menjalankan queue worker:
-
+Skrip pengujian otorisasi & REST API (saat server berjalan):
 ```bash
-php artisan queue:failed
-php artisan queue:retry all
+chmod +x scripts/test-authz.sh scripts/test-api.sh
+./scripts/test-authz.sh
+./scripts/test-api.sh
 ```
 
 ---
 
 ## Deployment
 
-Aplikasi di-deploy ke **Railway** menggunakan `Dockerfile` berbasis `php:8.4-apache`:
-- Document root diarahkan ke `/var/www/html/public` dengan `mpm_prefork` dan `mod_rewrite` aktif.
-- Variabel proxy (`trustProxies(at: '*')`) dan deteksi `X-Forwarded-Proto` disiapkan untuk terminasi HTTPS Railway.
-- Saat container menyala, startup script menjalankan `config:clear`, `route:clear`, `view:clear`, migrasi & seeder, loop worker `php artisan queue:work --sleep=3 --tries=3 --memory=128`, lalu `apache2-foreground`.
+Aplikasi dideploy ke **Railway.app** menggunakan container Docker (**Apache + PHP 8.4**), database **MySQL 8**, terminasi HTTPS penuh (`trustProxies(at: '*')`), serta loop worker `php artisan queue:work --sleep=3 --tries=3 --memory=128` di startup container untuk memproses antrean latar belakang.
 
-Detail konfigurasi lengkap tersedia di [docs/deployment.md](docs/deployment.md).
+* **URL Produksi:** [https://kampuslms-kelompok-a07-production.up.railway.app](https://kampuslms-kelompok-a07-production.up.railway.app)
+* **Panduan & Analisis Kendala:** [`docs/deployment.md`](docs/deployment.md)
 
 ---
 
-## Struktur Dokumentasi
+## Struktur dokumentasi
 
-- [docs/api.md](docs/api.md) - Kontrak endpoint RESTful API `/api/v1` dan contoh request/response
-- [docs/keamanan.md](docs/keamanan.md) - Pemetaan titik rawan IDOR, storage privat, dan mekanisme pengamanan
-- [docs/performa.md](docs/performa.md) - Pengukuran sebelum/sesudah optimasi N+1, `EXPLAIN`, indexing, dan strategi cache
-- [docs/deployment.md](docs/deployment.md) - Arsitektur server produksi Railway, langkah deployment, dan kendala
-- [docs/debugging.md](docs/debugging.md) - Catatan investigasi bug nyata dan test regresi
-- [docs/integrasi.md](docs/integrasi.md) - Hasil uji alur penuh di server produksi serta catatan perbaikannya
+- [`docs/api.md`](docs/api.md) — kontrak endpoint RESTful API `/api/v1` dan contoh request/response
+- [`docs/keamanan.md`](docs/keamanan.md) — titik rawan IDOR, storage privat, dan mekanisme pengamanan
+- [`docs/performa.md`](docs/performa.md) — pengukuran sebelum/sesudah optimasi N+1, `EXPLAIN`, indexing, dan strategi cache
+- [`docs/deployment.md`](docs/deployment.md) — arsitektur server produksi Railway, langkah deployment, dan kendala
+- [`docs/debugging.md`](docs/debugging.md) — catatan investigasi bug nyata dan test regresi
+- [`docs/integrasi.md`](docs/integrasi.md) — hasil uji alur penuh di server produksi serta catatan perbaikannya
