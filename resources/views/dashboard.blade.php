@@ -445,13 +445,18 @@
             }
 
             .hero-badge {
-                font-size: 0.68rem;
-                padding: 3px 9px;
+                font-size: clamp(0.58rem, 2.6vw, 0.68rem);
+                gap: 5px;
+                padding: 4px 9px;
                 margin-bottom: 0.7rem;
                 white-space: nowrap;
                 max-width: 100%;
-                overflow: hidden;
-                text-overflow: ellipsis;
+            }
+
+            .hero-badge svg {
+                width: 12px;
+                height: 12px;
+                flex-shrink: 0;
             }
 
             .hero-title {
