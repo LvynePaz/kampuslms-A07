@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Events\SubmissionGraded;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class GradingFeatureTest extends TestCase
@@ -177,5 +180,48 @@ class GradingFeatureTest extends TestCase
         $response->assertSee('Rekap Nilai Perkuliahan');
         $response->assertSee($this->assignment->title);
         $response->assertSee('90');
+    }
+
+    public function test_csv_import_ignores_unenrolled_students_and_invalid_scores_and_dispatches_notification(): void
+    {
+        $outsider = User::factory()->create(['role' => 'mahasiswa', 'email' => 'outsider@kampuslms.test']);
+        $csv = implode("\n", [
+            'NIM/Email,Nilai,Feedback',
+            "{$this->student->email},88,Bagus",
+            "{$outsider->email},95,Bukan peserta",
+            "{$this->student->email},-10,Nilai negatif",
+            "{$this->student->email},abc,Bukan angka",
+        ]);
+        $file = UploadedFile::fake()->createWithContent('nilai.csv', $csv);
+
+        Event::fake([SubmissionGraded::class]);
+
+        $response = $this->actingAs($this->lecturer)
+            ->post(route('dosen.assignments.grades.import', $this->assignment), [
+                'csv_file' => $file,
+            ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('grades', [
+            'submission_id' => $this->submission->id,
+            'score' => 88.0,
+        ]);
+        $this->assertDatabaseMissing('submissions', [
+            'assignment_id' => $this->assignment->id,
+            'user_id' => $outsider->id,
+        ]);
+        Event::assertDispatchedTimes(SubmissionGraded::class, 1);
+    }
+
+    public function test_csv_export_neutralizes_formula_prefix(): void
+    {
+        $this->student->update(['name' => '=CMD()']);
+
+        $response = $this->actingAs($this->lecturer)
+            ->get(route('dosen.courses.grades.export', $this->course));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString("'=CMD()", $content);
     }
 }

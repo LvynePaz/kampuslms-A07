@@ -184,4 +184,34 @@ class NotificationFeatureTest extends TestCase
         $response->assertSee(route('mahasiswa.assignments.show', $assignment, false));
         $response->assertDontSee(route('mahasiswa.grades.index', [], false));
     }
+
+    public function test_grade_notification_falls_back_to_grades_index_when_unenrolled(): void
+    {
+        $course = Course::factory()->create();
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'status' => 'published',
+        ]);
+        $submission = Submission::factory()->create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $this->userA->id,
+        ]);
+
+        $this->userA->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => GradeReleasedNotification::class,
+            'data' => [
+                'submission_id' => $submission->id,
+                'title' => $assignment->title,
+            ],
+            'read_at' => null,
+        ]);
+
+        $response = $this->actingAs($this->userA)
+            ->get(route('notifications.index'));
+
+        $response->assertOk();
+        $response->assertSee(route('mahasiswa.grades.index', [], false));
+        $response->assertDontSee(route('mahasiswa.assignments.show', $assignment, false));
+    }
 }

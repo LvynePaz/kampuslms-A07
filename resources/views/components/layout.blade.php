@@ -328,6 +328,7 @@
             text-align: center;
             padding: 3.5rem 1.5rem;
             color: #647a6e;
+            white-space: normal;
         }
 
         /* BADGES & TAGS */
@@ -749,12 +750,25 @@
                 flex-direction: column;
             }
 
+            .filter-bar input,
+            .filter-bar select,
+            .filter-bar button,
+            .filter-bar a {
+                width: 100%;
+                flex: 1 1 100%;
+                text-align: center;
+            }
+
             .table-card {
                 overflow-x: auto;
             }
 
             table {
                 min-width: 800px;
+            }
+
+            table.is-empty {
+                min-width: 100%;
             }
         }
 
@@ -809,7 +823,7 @@
 
             @auth
                 {{-- Menu Mata Kuliah Sesuai Role Pengguna --}}
-                <a href="{{ route(auth()->user()->role . '.courses.index') }}">Mata Kuliah</a>
+                <a href="{{ route((auth()->user()->role ?: 'mahasiswa') . '.courses.index') }}">Mata Kuliah</a>
 
                 {{-- Menu Khusus Admin --}}
                 @if (auth()->user()->role === 'admin')
@@ -871,7 +885,7 @@
         <div class="navbar-mobile-menu" id="navbar-mobile-menu" role="group" aria-label="Menu navigasi mobile">
             <a href="{{ route('dashboard') }}">Dashboard</a>
             @auth
-                <a href="{{ route(auth()->user()->role . '.courses.index') }}">Mata Kuliah</a>
+                <a href="{{ route((auth()->user()->role ?: 'mahasiswa') . '.courses.index') }}">Mata Kuliah</a>
 
                 @if (auth()->user()->role === 'admin')
                     <details class="navbar-mobile-admin">
@@ -887,7 +901,7 @@
             @auth
                 <div class="navbar-mobile-account">
                     <span class="navbar-mobile-identity">
-                        {{ auth()->user()->name }} · {{ auth()->user()->role }}
+                        {{ auth()->user()->name }} · <span style="text-transform: uppercase;">{{ auth()->user()->role }}</span>
                     </span>
                     <form method="POST" action="{{ route('logout') }}" class="navbar-mobile-logout">
                         @csrf

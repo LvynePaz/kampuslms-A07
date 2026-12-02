@@ -1,5 +1,6 @@
 @php
     $currentUserRole = auth()->user()?->role ?? 'mahasiswa';
+    $enrolledStudentIds = $course->students->pluck('id');
 @endphp
 
 <x-layout title="Detail Mata Kuliah: {{ $course['name'] }}">
@@ -400,9 +401,9 @@
 
                                         <div class="task-week-meta">
                                             <span>Tenggat: <strong>{{ $asg->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}</strong></span>
-                                            <span>Skor Maksimum: <strong>{{ $asg->max_score }} Poin</strong></span>
+                                            <span>Nilai Maksimal: <strong>{{ $asg->max_score }} Poin</strong></span>
                                             @if ($currentUserRole === 'dosen')
-                                                <span>Pengumpulan: <strong>{{ $asg->submissions->count() }} Mahasiswa</strong></span>
+                                                <span>Pengumpulan: <strong>{{ $asg->submissions->whereIn('user_id', $enrolledStudentIds)->count() }} / {{ $course->students->count() }} Mahasiswa</strong></span>
                                             @endif
                                         </div>
                                     </div>
@@ -429,7 +430,7 @@
                                             </a>
                                         @else
                                             <span style="display: inline-block; background: {{ $asg->status === 'published' ? '#ecfdf5' : '#f3f4f6' }}; color: {{ $asg->status === 'published' ? '#047857' : '#4b5563' }}; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;">
-                                                {{ ucfirst($asg->status) }}
+                                                {{ $asg->status === 'published' ? 'Dipublikasikan' : 'Draf' }}
                                             </span>
 
                                             <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
@@ -499,7 +500,7 @@
                                         @endif
                                         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                                             <span style="display: inline-block; background: rgba(45, 74, 62, 0.1); color: #2d4a3e; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">
-                                                {{ $mat->type }}
+                                                {{ $mat->type === 'link' ? 'TAUTAN' : 'BERKAS' }}
                                             </span>
                                             @if ($mat->original_name)
                                                 <span style="font-size: 0.8rem; color: #5e7166; display: inline-flex; align-items: center; gap: 4px;">
@@ -679,7 +680,7 @@
                                             <td style="white-space: nowrap; color: #4a6354; font-size: 0.88rem;">{{ $asg->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
                                             <td style="white-space: nowrap;">
                                                 <span style="font-weight: 600; color: #2d4a3e;">
-                                                    {{ $asg->submissions->count() }} / {{ $course->students->count() }} Mahasiswa
+                                                    {{ $asg->submissions->whereIn('user_id', $enrolledStudentIds)->count() }} / {{ $course->students->count() }} Mahasiswa
                                                 </span>
                                             </td>
                                             <td style="white-space: nowrap; text-align: right;">

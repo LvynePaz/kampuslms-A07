@@ -188,10 +188,12 @@
             <div style="background: #fdfefe; border: 1px solid rgba(45, 74, 62, 0.12); border-radius: 14px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                 <div>
                     <div style="font-weight: 700; color: #1a2f25; font-size: 1rem; margin-bottom: 4px;">
-                        Akses Berkas Materi Perkuliahan
+                        {{ $hasFile ? 'Akses Berkas Materi Perkuliahan' : 'Akses Tautan Materi Perkuliahan' }}
                     </div>
                     <div style="font-size: 0.88rem; color: #5e7166;">
-                        Berkas disimpan secara privat dan hanya dapat diunduh/dibuka oleh mahasiswa terdaftar di mata kuliah ini.
+                        {{ $hasFile
+                            ? 'Berkas disimpan secara privat dan hanya dapat diunduh/dibuka oleh mahasiswa terdaftar di mata kuliah ini.'
+                            : 'Tautan eksternal diarahkan langsung ke sumber referensi perkuliahan.' }}
                     </div>
                 </div>
 
