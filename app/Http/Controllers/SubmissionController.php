@@ -88,6 +88,11 @@ class SubmissionController extends Controller
         Gate::authorize('view', $submission);
 
         // 2. Pastikan berkas fisik benar-benar ada di disk privat
+        abort_if(
+            $submission->file_path === 'submissions/imported.txt',
+            404,
+            'Submission ini dibuat dari impor nilai CSV dan tidak memiliki berkas.'
+        );
         abort_unless(Storage::disk('local')->exists($submission->file_path), 404, 'Berkas submission tidak ditemukan.');
 
         // 3. Akses berkas di tab browser (inline) bukan unduh paksa (attachment)

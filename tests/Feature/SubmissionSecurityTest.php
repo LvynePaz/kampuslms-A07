@@ -228,18 +228,17 @@ class SubmissionSecurityTest extends TestCase
 
     public function test_lecturer_can_disable_allow_late_via_web_and_student_view_blocks_upload_form(): void
     {
-        $this->actingAs($this->dosen)
-            ->post(route('dosen.courses.assignments.store', $this->course), [
-                'title' => 'Tugas Ketat Kemarin',
-                'instructions' => 'Kumpulkan sebelum tenggat.',
-                'due_at' => now()->subDay()->format('Y-m-d\TH:i'),
-                'max_score' => 100,
-                'status' => 'published',
-                'allow_late' => '0',
-            ])
-            ->assertRedirect(route('dosen.courses.show', $this->course));
+        $strictAssignment = Assignment::factory()->create([
+            'course_id' => $this->course->id,
+            'created_by' => $this->dosen->id,
+            'title' => 'Tugas Ketat Kemarin',
+            'instructions' => 'Kumpulkan sebelum tenggat.',
+            'due_at' => now()->subDay(),
+            'max_score' => 100,
+            'status' => 'published',
+            'allow_late' => false,
+        ]);
 
-        $strictAssignment = Assignment::where('title', 'Tugas Ketat Kemarin')->firstOrFail();
         $this->assertFalse($strictAssignment->allow_late);
 
         $this->actingAs($this->student1)

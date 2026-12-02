@@ -436,6 +436,33 @@
             align-items: center;
             gap: 10px;
         }
+
+        @media (max-width: 700px) {
+            .hero-banner {
+                padding: 1.5rem 1.25rem;
+                border-radius: 16px;
+                margin-bottom: 1.25rem;
+            }
+
+            .hero-title {
+                font-size: 1.45rem;
+            }
+
+            .hero-desc {
+                font-size: 0.92rem;
+                margin-bottom: 1.15rem;
+            }
+
+            .bento-grid {
+                grid-template-columns: 1fr;
+                gap: 0.9rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .bento-card {
+                padding: 1.15rem;
+            }
+        }
     </style>
 
     <!-- 1. HERO BANNER SAGE -->

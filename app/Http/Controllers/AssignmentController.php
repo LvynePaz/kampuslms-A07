@@ -122,13 +122,14 @@ class AssignmentController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at' => ['required', 'date'],
+            'due_at' => ['required', 'date', 'after:now'],
             'max_score' => ['required', 'integer', 'between:1,100'],
             'allow_late' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:draft,published'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
             'due_at.required' => 'Batas waktu pengumpulan wajib diisi.',
+            'due_at.after' => 'Batas waktu pengumpulan tidak boleh di masa lalu atau hari kemarin.',
             'max_score.required' => 'Nilai maksimal wajib diisi.',
         ]);
 
@@ -161,16 +162,25 @@ class AssignmentController extends Controller
         Gate::authorize('update', $assignment);
         $course = $assignment->course;
 
+        $unchangedPastDeadline = $assignment->due_at
+            && $assignment->due_at->isPast()
+            && $request->input('due_at') === $assignment->due_at->format('Y-m-d\TH:i');
+
+        $dueAtRules = $unchangedPastDeadline
+            ? ['required', 'date']
+            : ['required', 'date', 'after:now'];
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string'],
-            'due_at' => ['required', 'date'],
+            'due_at' => $dueAtRules,
             'max_score' => ['required', 'integer', 'between:1,100'],
             'allow_late' => ['sometimes', 'boolean'],
             'status' => ['required', 'in:draft,published'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
             'due_at.required' => 'Batas waktu pengumpulan wajib diisi.',
+            'due_at.after' => 'Batas waktu pengumpulan tidak boleh di masa lalu atau hari kemarin.',
             'max_score.required' => 'Nilai maksimal wajib diisi.',
         ]);
 

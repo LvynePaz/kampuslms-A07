@@ -98,6 +98,7 @@ class CourseController extends Controller
                 if ($user?->role === 'mahasiswa') {
                     $query->where('status', 'published');
                 }
+                $query->orderBy('id');
             },
             'students',
         ]);

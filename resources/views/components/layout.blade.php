@@ -750,6 +750,21 @@
                 flex-direction: column;
             }
 
+            .main-content {
+                padding: 1.25rem 0.9rem;
+            }
+
+            .header-title-area h1 {
+                font-size: 1.4rem;
+            }
+
+            input,
+            select,
+            textarea {
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
             .filter-bar input,
             .filter-bar select,
             .filter-bar button,
