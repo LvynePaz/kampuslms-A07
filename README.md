@@ -11,14 +11,24 @@
 
 Tabel berikut mencerminkan pembagian peran dan kontribusi nyata berdasarkan riwayat repositori (`git shortlog -sn --branches` / `git shortlog -sn HEAD`):
 
-| No | Nama & NIM | Akun Git / GitHub | Jumlah Commit | Peran Utama | Bagian yang Dikerjakan |
-|:--:|---|---|:---:|---|---|
-| 1 | **Patra Ananda**<br>`10241061` | `Traa897` / `Patralysne` | 155 | **Backend, Keamanan & Deployment** | • **Deployment:** Setup server Railway (`Dockerfile`, Apache + PHP 8.4, HTTPS proxy, worker antrean) dan `docs/deployment.md`.<br>• **Fitur & Validasi:** Penilaian, ekspor/impor CSV nilai (`GradeExport`), rekap nilai admin, validasi tenggat tugas & email `@kampuslms.test`, serta sapaan login pertama (`last_login_at`).<br>• **Keamanan & Tampilan:** Policy/Gate API, halaman login & error kustom (`403`–`500`), perbaikan notifikasi/flash ganda, dan penyesuaian tampilan HP serta desktop. |
-| 2 | **Nabil Hafidz Mubarok**<br>`10241055` | `10241055-cpu` / `nabilh4fidz-png` / `Nabil Barok` | 83 | **Backend, API & Performa** | • **Notifikasi & Cache:** Lonceng notifikasi navbar, inbox & polling `unread-count`, cache statistik dashboard, serta setup database queue.<br>• **Performa & Konsistensi:** Benchmark query (`docs/performa.md`), opsi `allow_late` di form tugas, dan penyeragaman istilah/tanggal.<br>• **REST API:** Penyusunan dan dokumentasi kontrak API `/api/v1` (`docs/api.md`). |
-| 3 | **Nur Diah Indah Claryza**<br>`10241059` | `winniendah` / `Indah_59` / `Nur Diah Indah Claryza` | 59 | **Backend, Antrean & Keamanan** | • **Monitoring Tugas:** Halaman status pengumpulan tugas dosen beserta pencarian dan filter status.<br>• **Antrean & Database:** Penanganan retry & log error pada queue listener (`$tries`, `$backoff`, `failed()`) dan migrasi indeks performa.<br>• **Dokumentasi:** Penyusunan `docs/keamanan.md` dan audit performa. |
-| 4 | **Nova Kartika Candra**<br>`10241057` | `novakrtkaa` / `Nova Kartika Candra` | 37 | **Notifikasi, Keamanan Berkas & Pengujian** | • **Event & Notifikasi:** Event, listener, dan notifikasi database untuk tugas baru dan rilis nilai.<br>• **Keamanan Berkas:** Penghapusan berkas fisik aman saat submission/tugas/matkul dihapus serta optimasi `withCount`.<br>• **Pengujian & QA:** Feature test keamanan (`SubmissionSecurityTest`) dan pengecekan tampilan mobile. |
+| No | Nama & NIM | Akun Git / GitHub | Peran Utama | Bagian yang Dikerjakan |
+|:--:|---|---|---|---|
+| 1 | **Patra Ananda**<br>`10241061` | `Traa897` / `Patralysne` | **Backend, Keamanan & Deployment** | • **Deployment:** Setup server Railway (`Dockerfile`, Apache + PHP 8.4, HTTPS proxy, worker antrean) dan `docs/deployment.md`.<br>• **Fitur & Validasi:** Penilaian, ekspor/impor CSV nilai (`GradeExport`), rekap nilai admin, validasi tenggat tugas & email `@kampuslms.test`, serta sapaan login pertama (`last_login_at`).<br>• **Keamanan & Tampilan:** Policy/Gate API, halaman login & error kustom (`403`–`500`), perbaikan notifikasi/flash ganda, dan penyesuaian tampilan HP serta desktop. |
+| 2 | **Nabil Hafidz Mubarok**<br>`10241055` | `10241055-cpu` / `nabilh4fidz-png` / `Nabil Barok` | **Backend, API & Performa** | • **Notifikasi & Cache:** Lonceng notifikasi navbar, inbox & polling `unread-count`, cache statistik dashboard, serta setup database queue.<br>• **Performa & Konsistensi:** Benchmark query (`docs/performa.md`), opsi `allow_late` di form tugas, dan penyeragaman istilah/tanggal.<br>• **REST API:** Penyusunan dan dokumentasi kontrak API `/api/v1` (`docs/api.md`). |
+| 3 | **Nur Diah Indah Claryza**<br>`10241059` | `winniendah` / `Indah_59` / `Nur Diah Indah Claryza` | **Backend, Antrean & Keamanan** | • **Monitoring Tugas:** Halaman status pengumpulan tugas dosen beserta pencarian dan filter status.<br>• **Antrean & Database:** Penanganan retry & log error pada queue listener (`$tries`, `$backoff`, `failed()`) dan migrasi indeks performa.<br>• **Dokumentasi:** Penyusunan `docs/keamanan.md` dan audit performa. |
+| 4 | **Nova Kartika Candra**<br>`10241057` | `novakrtkaa` / `Nova Kartika Candra` | **Notifikasi, Keamanan Berkas & Pengujian** | • **Event & Notifikasi:** Event, listener, dan notifikasi database untuk tugas baru dan rilis nilai.<br>• **Keamanan Berkas:** Penghapusan berkas fisik aman saat submission/tugas/matkul dihapus serta optimasi `withCount`.<br>• **Pengujian & QA:** Feature test keamanan (`SubmissionSecurityTest`) dan pengecekan tampilan mobile. |
 
-> **Catatan `git shortlog`:** Dihitung dari `git shortlog -sn --branches` sebelum commit pembaruan README ini: `Traa897` (115) + `Patralysne` (40) = `155`; `10241055-cpu` (49) + `nabilh4fidz-png` (20) + `Nabil Barok` (14) = `83`; `winniendah` (35) + `Indah_59` (14) + `Nur Diah Indah Claryza` (10) = `59`; `novakrtkaa` (29) + `Nova Kartika Candra` (8) = `37`.
+> **Catatan `git shortlog -sn --branches`:**  
+   116  Traa897
+    49  10241055-cpu
+    40  Patralysne
+    35  winniendah
+    29  novakrtkaa
+    20  nabilh4fidz-png
+    14  Indah_59
+    14  Nabil Barok
+    10  Nur Diah Indah Claryza
+     8  Nova Kartika Candra
 
 ---
 
