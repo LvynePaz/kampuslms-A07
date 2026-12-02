@@ -58,11 +58,8 @@ Dosen mempublikasikan tugas baru atau selesai menilai submission mahasiswa. Menu
 ### 3. Solusi Perbaikan
 1. **Lingkungan Pengujian (Testing):** Mengatur `QUEUE_CONNECTION=sync` di berkas `phpunit.xml` agar seluruh event listener langsung dieksekusi seketika (*synchronous*) selama test berjalan, atau menggunakan `Notification::fake()`.
 2. **Lingkungan Server Produksi & Docker:**
-   * Memperbarui script startup di `Dockerfile` baris 44:
-     ```bash
-     (php artisan queue:work --sleep=3 --tries=3 &) && exec apache2-foreground
-     ```
-   * Menghapus flag `--daemon` yang sudah *deprecated* di Laravel 12.
+   * Script startup pada `Dockerfile` saat ini menjalankan worker di dalam loop yang mengulang `php artisan queue:work --sleep=3 --tries=3 --memory=128`, kemudian menunggu 2 detik sebelum mencoba lagi jika worker berhenti. Apache tetap berjalan sebagai proses foreground.
+   * Flag `--daemon` tidak digunakan karena tidak diperlukan pada worker Laravel yang digunakan di sini.
 
 ### 4. Test Pembukti Pencegah Regresi
 - **Berkas Uji:** `tests/Feature/NotificationFeatureTest.php` dan `tests/Unit/NotificationListenerTest.php`

@@ -22,3 +22,22 @@ Dokumen ini mencatat temuan bug/masalah ketidakkonsistenan yang ditemukan saat m
 2. **Ketahanan Aplikasi Utama saat Queue Worker Mati (BREAK #8):**
    - Ketika `QUEUE_CONNECTION=database` dan proses `php artisan queue:work` dihentikan, aksi pengumpulan tugas (`SubmissionController@store`), publikasi tugas (`AssignmentPublished`), maupun pemberian nilai (`SubmissionGraded`) **tetap mengembalikan respons sukses tanpa crash**.
    - Pengumpulan tugas tidak bergantung pada queue worker sama sekali sehingga langsung tersimpan ke tabel `submissions` dan disk privat `local`, sementara event notifikasi aman mengantre di tabel `jobs` untuk dieksekusi segera setelah worker dijalankan kembali.
+
+## Pemeriksaan Empty State (BUILD #2)
+
+Pemeriksaan kode berikut dilakukan pada 1 Desember 2026. Ini memastikan template memiliki pesan untuk kondisi kosong, tetapi tidak menggantikan pemeriksaan visual setiap halaman pada Railway.
+
+| Halaman / kondisi kosong | Perilaku yang tersedia |
+|---|---|
+| Daftar mata kuliah | Pesan menyesuaikan peran mahasiswa, dosen, atau admin. Hasil pencarian kosong memberi opsi reset filter. |
+| Daftar pengguna admin | Menampilkan pesan bahwa belum ada pengguna terdaftar. |
+| Detail mata kuliah | Memiliki pesan terpisah untuk tugas, materi, mahasiswa, dan nilai yang belum tersedia. |
+| Pemantauan pengumpulan tugas | Jika belum ada mahasiswa terdaftar, menampilkan pesan khusus. Jika mahasiswa terdaftar tetapi belum mengumpulkan, status ditampilkan pada baris mahasiswa sebagai “Belum mengumpulkan”. |
+| Rekap nilai dosen dan mahasiswa | Menjelaskan jika belum ada tugas, mahasiswa, mata kuliah, atau nilai yang tersedia. |
+| Kotak masuk notifikasi | Menampilkan empty state dengan penjelasan sesuai peran pengguna. |
+
+Screenshot dashboard yang dibagikan saat pemeriksaan menunjukkan akun mahasiswa memiliki **0 Mata Kuliah Diikuti** dan menyediakan tautan “Lihat Mata Kuliah Saya”. Ini membuktikan jumlah mata kuliah untuk akun tersebut nol, bukan bahwa seluruh aplikasi atau database kosong; screenshot dashboard juga menunjukkan total pengguna tidak nol.
+
+### Status Verifikasi Live
+
+Pengujian manual penuh di Railway—termasuk membuka setiap empty state, menguji tampilan seluler, dan menjalankan alur admin → dosen → mahasiswa—belum tercatat sebagai selesai dalam pemeriksaan ini. Lakukan dengan akun dan data demo yang disepakati tim, lalu tambahkan hasil aktual dan bukti screenshot sebelum menyatakan BUILD #1 dan pemeriksaan visual BUILD #2 selesai. Jangan menghapus atau mengosongkan data produksi untuk menghasilkan kondisi kosong.
