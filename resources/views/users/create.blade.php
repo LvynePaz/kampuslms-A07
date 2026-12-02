@@ -1,6 +1,6 @@
 <x-layout title="Tambah Pengguna">
     <style>
-        .user-form-wrap { max-width: 900px; }
+        .user-form-wrap { max-width: 900px; margin: 0 auto; }
         .user-form-back { color: #5e7166; font-size: .82rem; text-decoration: none; }
         .user-form-heading { margin: 1.2rem 0 1.5rem; }
         .user-form-kicker { color: #416454; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

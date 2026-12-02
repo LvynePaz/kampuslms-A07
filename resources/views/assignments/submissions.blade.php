@@ -202,7 +202,7 @@
                                 </td>
                                 <td>{{ $submission?->submitted_at?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
                                 <td>
-                                    @if ($submission)
+                                    @if ($submission && $submission->file_path !== 'submissions/imported.txt' && $submission->original_name !== 'imported_via_csv.txt')
                                         <div style="display: flex; flex-direction: column; gap: 3px;">
                                             <a href="{{ route('submissions.download', $submission) }}" target="_blank" rel="noopener noreferrer" style="color: #2d4a3e; font-weight: 600; text-decoration: underline;">
                                                 {{ $submission->original_name }}
@@ -211,6 +211,8 @@
                                                 {{ $submission->formatted_file_size ?? '-' }}
                                             </span>
                                         </div>
+                                    @elseif ($submission)
+                                        <span style="color: #647a6e; font-size: 0.82rem;">Diimpor via CSV (tanpa berkas)</span>
                                     @else
                                         <span style="color: #94a3b8; font-size: 0.85rem;">-</span>
                                     @endif

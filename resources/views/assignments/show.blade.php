@@ -246,11 +246,17 @@
                                 </div>
                             @endif
 
-                            <div style="margin-top: 1rem;">
-                                <a href="{{ route('submissions.download', $mySubmission) }}" style="display: inline-flex; align-items: center; padding: 8px 14px; background: #2f5d47; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
-                                    Unduh Berkas Saya
-                                </a>
-                            </div>
+                            @if ($mySubmission->file_path !== 'submissions/imported.txt' && $mySubmission->original_name !== 'imported_via_csv.txt')
+                                <div style="margin-top: 1rem;">
+                                    <a href="{{ route('submissions.download', $mySubmission) }}" style="display: inline-flex; align-items: center; padding: 8px 14px; background: #2f5d47; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
+                                        Unduh Berkas Saya
+                                    </a>
+                                </div>
+                            @else
+                                <div style="margin-top: 0.75rem; font-size: 0.82rem; color: #647a6e;">
+                                    Dicatat melalui impor nilai CSV (tanpa berkas unggahan).
+                                </div>
+                            @endif
                         </div>
                     @endif
 

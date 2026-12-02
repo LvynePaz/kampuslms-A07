@@ -68,57 +68,14 @@ class MaterialController extends Controller
         Gate::authorize('update', $material);
         $course = $material->course;
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'type' => ['required', 'in:file,link'],
-            'description' => ['nullable', 'string'],
-            'external_url' => ['nullable', 'string', 'max:500'],
-            'material_file' => ['nullable', 'file', 'mimes:pdf,pptx,docx', 'max:20480'],
-        ], [
-            'title.required' => 'Judul materi wajib diisi.',
-            'type.required' => 'Tipe materi wajib dipilih.',
-            'material_file.file' => 'Berkas yang diunggah harus berupa file yang valid.',
-            'material_file.mimes' => 'Berkas materi harus berformat PDF, PPTX, atau DOCX.',
-            'material_file.max' => 'Ukuran berkas materi maksimal adalah 20MB.',
-        ]);
+        $validated = $this->validateMaterial($request);
 
         if ($validated['type'] === 'link' && empty($validated['external_url'])) {
             return back()->withErrors(['external_url' => 'Tautan eksternal wajib diisi jika tipe materi berupa tautan.'])->withInput();
         }
 
-        // Jika dosen mengunggah file baru ke disk privat
-        if ($request->hasFile('material_file')) {
-            if ($material->file_path) {
-                if (Storage::disk('local')->exists($material->file_path)) {
-                    Storage::disk('local')->delete($material->file_path);
-                }
-                if (Storage::disk('public')->exists($material->file_path)) {
-                    Storage::disk('public')->delete($material->file_path);
-                }
-            }
-
-            $file = $request->file('material_file');
-            // Simpan pada disk privat ('local' yang berakar di storage/app/private)
-            $path = $file->store('materials', 'local');
-            $validated['file_path'] = $path;
-            $validated['original_name'] = $file->getClientOriginalName();
-            $validated['file_size'] = $file->getSize();
-            $validated['mime_type'] = $file->getMimeType();
-            $validated['type'] = 'file';
-        }
-
-        // Normalisasi URL jika diisi
-        if (! empty($validated['external_url'])) {
-            $url = trim($validated['external_url']);
-            if (! preg_match('~^https?://~i', $url)) {
-                $url = 'https://'.$url;
-            }
-            $validated['external_url'] = $url;
-        }
-
-        unset($validated['material_file']);
-
-        $material->update($validated);
+        $payload = $this->prepareMaterialPayload($request, $validated, $material);
+        $material->update($payload);
 
         return redirect()
             ->route('dosen.courses.show', $course)
@@ -136,7 +93,29 @@ class MaterialController extends Controller
     {
         Gate::authorize('update', $course);
 
-        $validated = $request->validate([
+        $validated = $this->validateMaterial($request);
+
+        if ($validated['type'] === 'file' && ! $request->hasFile('material_file') && empty($validated['external_url'])) {
+            return back()->withErrors(['material_file' => 'Berkas materi (PDF/PPTX/DOCX) wajib diunggah untuk materi bertipe berkas.'])->withInput();
+        }
+
+        if ($validated['type'] === 'link' && empty($validated['external_url'])) {
+            return back()->withErrors(['external_url' => 'Tautan eksternal wajib diisi jika tipe materi berupa tautan.'])->withInput();
+        }
+
+        $payload = $this->prepareMaterialPayload($request, $validated);
+        $payload['uploaded_by'] = $request->user()->id;
+
+        $course->materials()->create($payload);
+
+        return redirect()
+            ->route('dosen.courses.show', $course)
+            ->with('success', 'Materi perkuliahan berhasil ditambahkan.');
+    }
+
+    private function validateMaterial(Request $request): array
+    {
+        return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', 'in:file,link'],
             'description' => ['nullable', 'string'],
@@ -149,30 +128,23 @@ class MaterialController extends Controller
             'material_file.mimes' => 'Berkas materi harus berformat PDF, PPTX, atau DOCX.',
             'material_file.max' => 'Ukuran berkas materi maksimal adalah 20MB.',
         ]);
+    }
 
-        if ($validated['type'] === 'file' && ! $request->hasFile('material_file') && empty($validated['external_url'])) {
-            return back()->withErrors(['material_file' => 'Berkas materi (PDF/PPTX/DOCX) wajib diunggah untuk materi bertipe berkas.'])->withInput();
-        }
-
-        if ($validated['type'] === 'link' && empty($validated['external_url'])) {
-            return back()->withErrors(['external_url' => 'Tautan eksternal wajib diisi jika tipe materi berupa tautan.'])->withInput();
-        }
-
-        $validated['uploaded_by'] = $request->user()->id;
-
-        // Jika dosen mengunggah file fisik ke disk privat
+    private function prepareMaterialPayload(Request $request, array $validated, ?Material $existing = null): array
+    {
         if ($request->hasFile('material_file')) {
+            if ($existing?->file_path && Storage::disk('local')->exists($existing->file_path)) {
+                Storage::disk('local')->delete($existing->file_path);
+            }
+
             $file = $request->file('material_file');
-            // Simpan pada disk privat ('local' yang berakar di storage/app/private)
-            $path = $file->store('materials', 'local');
-            $validated['file_path'] = $path;
+            $validated['file_path'] = $file->store('materials', 'local');
             $validated['original_name'] = $file->getClientOriginalName();
             $validated['file_size'] = $file->getSize();
             $validated['mime_type'] = $file->getMimeType();
             $validated['type'] = 'file';
         }
 
-        // Normalisasi URL jika diisi
         if (! empty($validated['external_url'])) {
             $url = trim($validated['external_url']);
             if (! preg_match('~^https?://~i', $url)) {
@@ -183,11 +155,7 @@ class MaterialController extends Controller
 
         unset($validated['material_file']);
 
-        $course->materials()->create($validated);
-
-        return redirect()
-            ->route('dosen.courses.show', $course)
-            ->with('success', 'Materi perkuliahan berhasil ditambahkan.');
+        return $validated;
     }
 
     /**
@@ -205,12 +173,7 @@ class MaterialController extends Controller
             return Storage::disk('local')->download($material->file_path, $filename);
         }
 
-        // 2. Berkas di storage publik Laravel (arsip unggahan sebelumnya)
-        if ($material->file_path && Storage::disk('public')->exists($material->file_path)) {
-            return Storage::disk('public')->download($material->file_path, $filename);
-        }
-
-        // 3. Data dummy seeder (file fisik di storage belum di-generate)
+        // 2. Data dummy seeder (file fisik di storage belum di-generate)
         if ($material->file_path) {
             $dummyContent = "====================================================\n"
                 ."DOKUMEN MATERI PERKULIAHAN RESMI (UNDUHAN PRIVAT)\n"
@@ -262,15 +225,7 @@ class MaterialController extends Controller
             );
         }
 
-        // 2. File diunggah di storage publik Laravel
-        if ($material->file_path && Storage::disk('public')->exists($material->file_path)) {
-            return Storage::disk('public')->response(
-                $material->file_path,
-                $material->original_name ?: basename($material->file_path)
-            );
-        }
-
-        // 3. Data seeder dummy (file_path ada tapi file fisik belum ada di disk)
+        // 2. Data seeder dummy (file_path ada tapi file fisik belum ada di disk)
         if ($material->file_path) {
             $filename = $material->original_name ?: basename($material->file_path);
             $dummyContent = "====================================================\n"
@@ -318,14 +273,9 @@ class MaterialController extends Controller
         Gate::authorize('delete', $material);
         $course = $material->course;
 
-        // Hapus berkas fisik dari storage privat maupun publik
-        if ($material->file_path) {
-            if (Storage::disk('local')->exists($material->file_path)) {
-                Storage::disk('local')->delete($material->file_path);
-            }
-            if (Storage::disk('public')->exists($material->file_path)) {
-                Storage::disk('public')->delete($material->file_path);
-            }
+        // Hapus berkas fisik dari storage privat
+        if ($material->file_path && Storage::disk('local')->exists($material->file_path)) {
+            Storage::disk('local')->delete($material->file_path);
         }
 
         $material->delete();
