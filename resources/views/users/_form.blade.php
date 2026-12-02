@@ -20,7 +20,8 @@
 
     <div class="user-form-field">
         <label for="email" class="user-form-label">Email</label>
-        <input id="email" type="email" name="email" value="{{ old('email', $user?->email) }}" class="user-form-control" placeholder="nama@kampus.ac.id" required>
+        <input id="email" type="email" name="email" value="{{ old('email', $user?->email) }}" class="user-form-control" placeholder="nama@kampuslms.test" required>
+        <p class="user-form-help">Wajib menggunakan domain @kampuslms.test.</p>
         @error('email') <p class="user-form-error">{{ $message }}</p> @enderror
     </div>
 

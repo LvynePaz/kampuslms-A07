@@ -1,5 +1,6 @@
 @php
     $currentUserRole = auth()->user()?->role ?? 'mahasiswa';
+    $enrolledStudentIds = $course->students->pluck('id');
 @endphp
 
 <x-layout title="Detail Mata Kuliah: {{ $course['name'] }}">
@@ -283,6 +284,28 @@
         .lms-table tr:hover td {
             background: #f9fbf9;
         }
+
+        @media (max-width: 640px) {
+            .detail-header {
+                padding: 1.4rem 1.15rem 1.15rem;
+            }
+            .detail-header h1 {
+                font-size: 1.35rem;
+            }
+            .detail-body {
+                padding: 1.25rem 1.15rem;
+            }
+            .course-tabs-bar {
+                padding: 0 0.75rem;
+            }
+            .course-tab-item {
+                padding: 0.8rem 0.95rem;
+                font-size: 0.88rem;
+            }
+            .task-week-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
@@ -400,9 +423,9 @@
 
                                         <div class="task-week-meta">
                                             <span>Tenggat: <strong>{{ $asg->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}</strong></span>
-                                            <span>Skor Maksimum: <strong>{{ $asg->max_score }} Poin</strong></span>
+                                            <span>Nilai Maksimal: <strong>{{ $asg->max_score }} Poin</strong></span>
                                             @if ($currentUserRole === 'dosen')
-                                                <span>Pengumpulan: <strong>{{ $asg->submissions->count() }} Mahasiswa</strong></span>
+                                                <span>Pengumpulan: <strong>{{ $asg->submissions->whereIn('user_id', $enrolledStudentIds)->count() }} / {{ $course->students->count() }} Mahasiswa</strong></span>
                                             @endif
                                         </div>
                                     </div>
@@ -429,7 +452,7 @@
                                             </a>
                                         @else
                                             <span style="display: inline-block; background: {{ $asg->status === 'published' ? '#ecfdf5' : '#f3f4f6' }}; color: {{ $asg->status === 'published' ? '#047857' : '#4b5563' }}; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;">
-                                                {{ ucfirst($asg->status) }}
+                                                {{ $asg->status === 'published' ? 'Dipublikasikan' : 'Draf' }}
                                             </span>
 
                                             <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
@@ -499,7 +522,7 @@
                                         @endif
                                         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                                             <span style="display: inline-block; background: rgba(45, 74, 62, 0.1); color: #2d4a3e; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">
-                                                {{ $mat->type }}
+                                                {{ $mat->type === 'link' ? 'TAUTAN' : 'BERKAS' }}
                                             </span>
                                             @if ($mat->original_name)
                                                 <span style="font-size: 0.8rem; color: #5e7166; display: inline-flex; align-items: center; gap: 4px;">
@@ -679,13 +702,86 @@
                                             <td style="white-space: nowrap; color: #4a6354; font-size: 0.88rem;">{{ $asg->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
                                             <td style="white-space: nowrap;">
                                                 <span style="font-weight: 600; color: #2d4a3e;">
-                                                    {{ $asg->submissions->count() }} / {{ $course->students->count() }} Mahasiswa
+                                                    {{ $asg->submissions->whereIn('user_id', $enrolledStudentIds)->count() }} / {{ $course->students->count() }} Mahasiswa
                                                 </span>
                                             </td>
                                             <td style="white-space: nowrap; text-align: right;">
                                                 <a href="{{ route('dosen.assignments.submissions', $asg) }}" style="display: inline-flex; align-items: center; color: #2d4a3e; font-weight: 600; text-decoration: none; border: 1px solid rgba(45, 74, 62, 0.25); padding: 5px 12px; border-radius: 7px; background: #f7f9f7; font-size: 0.82rem;">
                                                     Beri / Lihat Nilai
                                                 </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+
+                @elseif ($currentUserRole === 'admin')
+                    {{-- TAMPILAN TAB NILAI UNTUK ADMIN --}}
+                    <div style="margin-bottom: 1.25rem;">
+                        <div class="section-title" style="margin-bottom: 2px;">Rekapitulasi Nilai Mahasiswa</div>
+                        <small style="color: #647a6e;">Ringkasan pengumpulan dan nilai yang sudah diberikan dosen pada mata kuliah ini.</small>
+                    </div>
+
+                    @if ($course->assignments->isEmpty())
+                        <div style="background: #fbfdfc; border: 1px dashed rgba(45, 74, 62, 0.2); border-radius: 12px; padding: 1.75rem; text-align: center; color: #647a6e; font-size: 0.9rem;">
+                            Belum ada tugas pada mata kuliah ini.
+                        </div>
+                    @else
+                        <div class="lms-table-wrap">
+                            <table class="lms-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px; text-align: center; white-space: nowrap;">No</th>
+                                        <th style="min-width: 200px;">Nama Tugas</th>
+                                        <th style="white-space: nowrap; width: 150px;">Tenggat</th>
+                                        <th style="white-space: nowrap; width: 140px;">Dikumpulkan</th>
+                                        <th style="white-space: nowrap; width: 120px;">Dinilai</th>
+                                        <th style="white-space: nowrap; width: 120px; text-align: center;">Rata-rata</th>
+                                        <th style="min-width: 220px;">Rincian Nilai Mahasiswa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($course->assignments as $asg)
+                                        @php
+                                            $enrolledSubs = $asg->submissions->whereIn('user_id', $enrolledStudentIds);
+                                            $gradedSubs = $enrolledSubs->filter(fn ($sub) => $sub->grade !== null);
+                                            $avgScore = $gradedSubs->isNotEmpty()
+                                                ? number_format($gradedSubs->avg(fn ($sub) => (float) $sub->grade->score), 2)
+                                                : null;
+                                        @endphp
+                                        <tr>
+                                            <td style="text-align: center; font-weight: 600; color: #5e7166; white-space: nowrap;">{{ $loop->iteration }}</td>
+                                            <td><strong style="color: #1a2f25; line-height: 1.4;">{{ $asg->title }}</strong></td>
+                                            <td style="white-space: nowrap; color: #4a6354; font-size: 0.88rem;">{{ $asg->due_at?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
+                                            <td style="white-space: nowrap; font-weight: 600; color: #2d4a3e;">
+                                                {{ $enrolledSubs->count() }} / {{ $course->students->count() }}
+                                            </td>
+                                            <td style="white-space: nowrap; font-weight: 600; color: #047857;">
+                                                {{ $gradedSubs->count() }} / {{ $enrolledSubs->count() }}
+                                            </td>
+                                            <td style="white-space: nowrap; text-align: center;">
+                                                @if ($avgScore !== null)
+                                                    <span style="font-weight: 800; color: #047857;">{{ $avgScore }}</span>
+                                                    <small style="color: #647a6e;"> / {{ $asg->max_score }}</small>
+                                                @else
+                                                    <span style="color: #94a3b8; font-style: italic; font-size: 0.85rem;">Belum Dinilai</span>
+                                                @endif
+                                            </td>
+                                            <td style="font-size: 0.84rem; color: #33493d;">
+                                                @if ($gradedSubs->isEmpty())
+                                                    <span style="color: #94a3b8; font-style: italic;">Belum ada nilai</span>
+                                                @else
+                                                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                                                        @foreach ($gradedSubs as $sub)
+                                                            <div>
+                                                                <strong>{{ $sub->student?->name ?? 'Mahasiswa' }}:</strong>
+                                                                <span style="color: #047857; font-weight: 700;">{{ number_format($sub->grade->score, 2) }}</span>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach

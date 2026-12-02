@@ -34,6 +34,10 @@ class NotificationController extends Controller
         $submissionAssignments = $submissionIds->isNotEmpty()
             ? Submission::where('user_id', $user->id)
                 ->whereIn('id', $submissionIds)
+                ->whereHas('assignment', fn ($query) => $query
+                    ->where('status', 'published')
+                    ->whereHas('course.students', fn ($students) => $students->whereKey($user->id))
+                )
                 ->pluck('assignment_id', 'id')
             : collect();
 

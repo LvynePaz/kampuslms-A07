@@ -27,7 +27,7 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255',
+            'email' => ['required', 'email', 'max:255', 'ends_with:@kampuslms.test',
                 Rule::unique('users', 'email')->ignore($this->route('user'))],
             'password' => ['nullable', 'string', 'min:8'],
             'role' => ['required', 'in:admin,dosen,mahasiswa'],
@@ -45,6 +45,7 @@ class UpdateUserRequest extends FormRequest
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
+            'email.ends_with' => 'Alamat email harus menggunakan domain @kampuslms.test.',
             'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'role.required' => 'Role akses wajib dipilih.',

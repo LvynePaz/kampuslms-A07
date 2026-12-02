@@ -25,7 +25,7 @@
     </div>
 
     {{-- Form pencarian & filter status — state disimpan di query string, bukan session --}}
-    <form method="GET" action="{{ route($routePrefix . 'courses.index') }}" style="display:flex; gap:0.75rem; margin-bottom:1.25rem; flex-wrap:wrap;">
+    <form method="GET" action="{{ route($routePrefix . 'courses.index') }}" class="filter-bar" style="display:flex; gap:0.75rem; margin-bottom:1.25rem; flex-wrap:wrap;">
         <input
             type="text"
             name="q"
@@ -35,8 +35,8 @@
         >
         <select name="status" style="padding:9px 13px; border:1px solid rgba(45,74,62,0.2); border-radius:9px; font-size:0.9rem; background:#fbfcfa;">
             <option value="">Semua Status</option>
-            @foreach (['draft','active','archived'] as $s)
-                <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
+            @foreach (['draft' => 'Draf', 'active' => 'Aktif', 'archived' => 'Diarsipkan'] as $s => $statusLabel)
+                <option value="{{ $s }}" @selected(request('status') === $s)>{{ $statusLabel }}</option>
             @endforeach
         </select>
         <button type="submit" style="padding:9px 18px; background:#2d4a3e; color:#fff; border:none; border-radius:9px; font-size:0.9rem; font-weight:600; cursor:pointer;">Cari</button>
@@ -46,7 +46,7 @@
     </form>
 
     <div class="table-card">
-        <table>
+        <table class="{{ $courses->isEmpty() ? 'is-empty' : '' }}">
             <thead>
                 <tr>
                     <th>Kode</th>
@@ -77,9 +77,7 @@
                             <span class="badge-sks">{{ $course->sks }} SKS</span>
                         </td>
 
-                       <td>{{ $course->students_count }}</td> 
-                    {{-- <td>{{ count($course->students) }}</td> --}}
-                        
+                        <td>{{ $course->students_count }}</td>
                         <td>{{ $course->assignments_count }}</td>
 
                         <td>
@@ -90,9 +88,15 @@
                                     'archived' => 'background:#f3f4f6; color:#6b7280;',
                                     default    => '',
                                 };
+                                $courseStatusLabel = match($course->status) {
+                                    'active'   => 'Aktif',
+                                    'draft'    => 'Draf',
+                                    'archived' => 'Diarsipkan',
+                                    default    => ucfirst($course->status),
+                                };
                             @endphp
                             <span style="display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; {{ $statusClass }}">
-                                {{ ucfirst($course->status) }}
+                                {{ $courseStatusLabel }}
                             </span>
                         </td>
 

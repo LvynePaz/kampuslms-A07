@@ -26,7 +26,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', 'ends_with:@kampuslms.test', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'role' => ['required', 'in:admin,dosen,mahasiswa'],
             'nim_nip' => ['nullable', 'string', 'max:50', 'unique:users,nim_nip'],
@@ -42,6 +42,7 @@ class StoreUserRequest extends FormRequest
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
+            'email.ends_with' => 'Alamat email harus menggunakan domain @kampuslms.test.',
             'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',

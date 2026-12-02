@@ -20,7 +20,7 @@
     </div>
 
     {{-- Form pencarian & filter role — state di query string, bukan session --}}
-    <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex; gap:0.75rem; margin-bottom:1.25rem; flex-wrap:wrap;">
+    <form method="GET" action="{{ route('admin.users.index') }}" class="filter-bar" style="display:flex; gap:0.75rem; margin-bottom:1.25rem; flex-wrap:wrap;">
         <input
             type="text"
             name="q"
@@ -47,7 +47,7 @@
             <span>{{ $users->total() }} akun</span>
         </div>
 
-        <table>
+        <table class="{{ $users->isEmpty() ? 'is-empty' : '' }}">
             <thead>
                 <tr>
                     <th>Pengguna</th>
@@ -121,7 +121,12 @@
                 @empty
                     <tr>
                         <td colspan="4" class="empty-state">
-                            Belum ada pengguna terdaftar.
+                            @if (request('q') || request('role'))
+                                Tidak ada pengguna yang cocok dengan pencarian.
+                                <a href="{{ route('admin.users.index') }}" style="color:#2d4a3e;">Reset filter</a>
+                            @else
+                                Belum ada pengguna terdaftar.
+                            @endif
                         </td>
                     </tr>
                 @endforelse

@@ -1,6 +1,6 @@
 <x-layout title="Detail Pengguna">
     <style>
-        .user-detail { max-width: 820px; }
+        .user-detail { max-width: 900px; margin: 0 auto; }
         .user-back { color: #5e7166; font-size: .82rem; text-decoration: none; }
         .user-back:hover { color: #2d4a3e; }
         .profile-card { background: #fff; border: 1px solid rgba(45,74,62,.1); border-radius: 14px; box-shadow: 0 8px 22px rgba(36,60,50,.05); margin-top: 1.25rem; overflow: hidden; }
