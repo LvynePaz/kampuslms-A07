@@ -1,12 +1,24 @@
 <x-layout title="Edit Tugas Kuliah">
-    <div style="max-width: 800px; margin: 0 auto; padding: 2rem 0;">
-        <a href="{{ route('dosen.courses.show', $course) }}" style="display: inline-flex; align-items: center; gap: 6px; color: #416454; text-decoration: none; font-size: 0.9rem; font-weight: 600; margin-bottom: 1.5rem;">
+    <style>
+        .assignment-form-wrap { max-width: 800px; margin: 0 auto; padding: 2rem 0; }
+        .assignment-form-card { background: #ffffff; border-radius: 18px; padding: 2.25rem; border: 1px solid rgba(45, 74, 62, 0.08); box-shadow: 0 4px 20px -2px rgba(35, 62, 49, 0.05); }
+        .assignment-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        .assignment-form-grid > div { min-width: 0; }
+        @media (max-width: 640px) {
+            .assignment-form-wrap { padding: 0.75rem 0; }
+            .assignment-form-card { padding: 1.25rem; border-radius: 14px; }
+            .assignment-form-card h1 { font-size: 1.3rem !important; }
+            .assignment-form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <div class="assignment-form-wrap">
+        <a href="{{ route('dosen.courses.show', $course) }}" style="display: inline-flex; align-items: center; gap: 6px; color: #416454; text-decoration: none; font-size: 0.9rem; font-weight: 600; margin-bottom: 1.25rem;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
             <span>Kembali</span>
         </a>
 
-        <div style="background: #ffffff; border-radius: 18px; padding: 2.25rem; border: 1px solid rgba(45, 74, 62, 0.08); box-shadow: 0 4px 20px -2px rgba(35, 62, 49, 0.05);">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+        <div class="assignment-form-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 6px;">
                 <h1 style="font-size: 1.6rem; font-weight: 700; color: #1a2f25; margin: 0;">
                     Edit Tugas Perkuliahan
                 </h1>
@@ -39,12 +51,12 @@
                     <input type="text" id="title" name="title" value="{{ old('title', $assignment->title) }}" required placeholder="Contoh: Tugas 1 - Pemodelan ERD dan Migrasi Database" style="width: 100%; padding: 11px 14px; border: 1px solid rgba(45, 74, 62, 0.2); border-radius: 10px; font-family: inherit; font-size: 0.92rem; background: #fbfcfa;">
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="assignment-form-grid">
                     <div>
                         <label for="due_at" style="display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; color: #21332a;">
-                            Batas Waktu (Tenggat)
+                            Batas Waktu / Tenggat (WITA)
                         </label>
-                        <input type="datetime-local" id="due_at" name="due_at" value="{{ old('due_at', $assignment->due_at?->format('Y-m-d\TH:i')) }}" required style="width: 100%; padding: 11px 14px; border: 1px solid rgba(45, 74, 62, 0.2); border-radius: 10px; font-family: inherit; font-size: 0.92rem; background: #fbfcfa;">
+                        <input type="datetime-local" id="due_at" name="due_at" value="{{ old('due_at', $assignment->due_at?->format('Y-m-d\TH:i')) }}" @if($assignment->due_at?->isFuture()) min="{{ now()->format('Y-m-d\TH:i') }}" @endif required style="width: 100%; padding: 11px 14px; border: 1px solid rgba(45, 74, 62, 0.2); border-radius: 10px; font-family: inherit; font-size: 0.92rem; background: #fbfcfa;">
                     </div>
 
                     <div>

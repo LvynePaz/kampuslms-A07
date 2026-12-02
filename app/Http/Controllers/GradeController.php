@@ -8,7 +8,6 @@ use App\Models\Course;
 use App\Models\Grade;
 use App\Models\GradeExport;
 use App\Models\Submission;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -165,7 +164,7 @@ class GradeController extends Controller
             // Baris Header Kolom
             $headerRow = ['No', 'NIM', 'Nama Mahasiswa', 'Email'];
             foreach ($course->assignments as $asg) {
-                $headerRow[] = $asg->title.' (Maks '.$asg->max_score.')';
+                $headerRow[] = $this->sanitizeCsvCell($asg->title.' (Maks '.$asg->max_score.')');
             }
             $headerRow[] = 'Rata-rata';
             fputcsv($output, $headerRow);
@@ -177,9 +176,9 @@ class GradeController extends Controller
 
                 $row = [
                     $index + 1,
-                    $student->nim_nip ?? '-',
-                    $student->name,
-                    $student->email,
+                    $this->sanitizeCsvCell($student->nim_nip ?? '-'),
+                    $this->sanitizeCsvCell($student->name),
+                    $this->sanitizeCsvCell($student->email),
                 ];
 
                 foreach ($course->assignments as $asg) {
@@ -226,6 +225,9 @@ class GradeController extends Controller
 
         $file = $request->file('csv_file');
         $handle = fopen($file->getRealPath(), 'r');
+        if ($handle === false) {
+            return back()->withErrors(['csv_file' => 'Berkas CSV tidak dapat dibaca.']);
+        }
 
         // Lewati BOM UTF-8 jika ada
         $firstThree = fread($handle, 3);
@@ -233,9 +235,13 @@ class GradeController extends Controller
             rewind($handle);
         }
 
+        $enrolledStudents = $assignment->course->students()
+            ->select('users.id', 'users.nim_nip', 'users.email')
+            ->get();
+
         $importedCount = 0;
         // Baca baris header pertama
-        $header = fgetcsv($handle);
+        fgetcsv($handle);
 
         while (($row = fgetcsv($handle)) !== false) {
             if (empty($row) || ! isset($row[0])) {
@@ -246,16 +252,18 @@ class GradeController extends Controller
             $scoreVal = isset($row[1]) ? trim($row[1]) : null;
             $feedback = isset($row[2]) ? trim($row[2]) : null;
 
-            if ($scoreVal === null || $scoreVal === '') {
+            if ($scoreVal === null || $scoreVal === '' || ! is_numeric($scoreVal)) {
                 continue;
             }
 
             $score = (float) $scoreVal;
+            if ($score < 0) {
+                continue;
+            }
 
-            $student = User::select('id', 'nim_nip', 'email')
-                ->where('nim_nip', $identifier)
-                ->orWhere('email', $identifier)
-                ->first();
+            $student = $enrolledStudents->first(
+                fn ($enrolled) => $enrolled->nim_nip === $identifier || $enrolled->email === $identifier
+            );
 
             if (! $student) {
                 continue;
@@ -284,6 +292,8 @@ class GradeController extends Controller
                 ]
             );
 
+            SubmissionGraded::dispatch($submission);
+
             $importedCount++;
         }
 
@@ -299,5 +309,19 @@ class GradeController extends Controller
         ]);
 
         return back()->with('success', "Berhasil mengimpor {$importedCount} nilai tugas mahasiswa dari berkas CSV.");
+    }
+
+    /**
+     * Cegah CSV formula injection dengan memberi tanda kutip pada awalan berbahaya.
+     */
+    private function sanitizeCsvCell(string|int|float|null $value): string|int|float
+    {
+        if (! is_string($value) || $value === '') {
+            return $value ?? '';
+        }
+
+        return preg_match('/^[=+\-@\t\r]/', $value) === 1
+            ? "'".$value
+            : $value;
     }
 }
