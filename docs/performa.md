@@ -6,7 +6,7 @@ Laporan benchmark komparasi performa halaman web pada aplikasi **KampusLMS** seb
 
 ## 1. Tabel Komparasi Benchmark Sebelum vs Sesudah Optimasi (BUILD 1)
 
-Pengukuran dilakukan pada basis data yang telah diisi penuh dengan seeder akademik (`php artisan migrate:fresh --seed`):
+Angka berikut adalah hasil pengukuran yang tercatat sebelumnya dengan basis data yang diisi melalui `php artisan migrate:fresh --seed`. Dokumentasi dan test yang tersedia tidak mencantumkan seluruh langkah pengukuran yang diperlukan untuk mengulang angka waktu, memori, dan jumlah query secara persis. Karena itu, angka ini merupakan catatan hasil sebelumnya, bukan hasil benchmark baru atau jaminan performa pada lingkungan lain.
 
 | Halaman | Jumlah Query (Sebelum) | Jumlah Query (Sesudah) | Waktu Sebelum (ms) | Waktu Sesudah (ms) | Memori Sebelum | Memori Sesudah | Catatan Optimasi |
 |---|---|---|---|---|---|---|---|
@@ -48,10 +48,20 @@ select * from "grades" where "grades"."submission_id" = ? limit 1
   Jika satu kelas memiliki 23 mahasiswa dan 3 tugas:
   * Query submissions terpanggil sebanyak $23 \times 3 = 69\text{ kali}$.
   * Query grades terpanggil untuk setiap submission yang ditemukan ($19\text{ kali}$).
-* **Penyebab:**
-  Di file Blade `views/grades/course.blade.php`, kode melakukan perulangan `$student->submissions->firstWhere(...)` dan `$sub->grade` secara lazy loading.
-* **Solusi Perbaikan:**
-  Menerapkan **Eager Loading** pada method `GradeController@courseGrades` dengan `with(['submissions' => fn($q) => $q->whereIn('assignment_id', $assignmentIds)->with('grade')])`, memangkas total query dari **52 query menjadi hanya 10 query**.
+  * Catatan jumlah tersebut tidak konsisten dengan total **52 query** yang disebut sebagai hasil sebelum optimasi: jika 69 query submissions dan 19 query grades berasal dari pengukuran yang sama, jumlah keduanya saja adalah 88. Repository tidak menyediakan log atau metode ukur yang membuktikan bahwa angka-angka ini berasal dari pengukuran berbeda. Karena itu, angka 52, 69, dan 19 dipertahankan sebagai catatan historis yang belum dapat direkonsiliasi, bukan hasil terverifikasi untuk satu skenario yang sama.
+* **Penyebab Historis (Sebelum Optimasi):**
+  Catatan diagnosis sebelumnya menunjukkan bahwa ketika relasi belum dimuat, perulangan di Blade `resources/views/grades/course.blade.php` yang mengakses `$student->submissions->firstWhere(...)` dan `$sub->grade` memicu lazy loading berulang.
+* **Perilaku Kode Saat Ini:**
+  Method `GradeController@courseGrades` sudah memuat relasi siswa beserta submission dan grade menggunakan eager loading `load()` sebelum data dikirim ke view. Jadi, pola lazy loading yang dijelaskan di atas merupakan kondisi sebelum optimasi, bukan kondisi kode saat ini. Potongan implementasi yang relevan:
+  ```php
+  $course->students->load([
+      'submissions' => fn ($subQuery) => $subQuery
+          ->select('id', 'assignment_id', 'user_id', 'submitted_at')
+          ->whereIn('assignment_id', $assignmentIds)
+          ->with(['grade:id,submission_id,score,feedback']),
+  ]);
+  ```
+  Klaim total query **52 menjadi 10** tetap merupakan angka historis yang belum dapat direkonsiliasi dengan hitungan perulangan di atas.
 
 ---
 
@@ -66,6 +76,8 @@ LIMIT 1;
 ```
 
 ### Hasil `EXPLAIN` di Database:
+
+Hasil berikut juga merupakan catatan pengukuran sebelumnya. Output `EXPLAIN` dapat berbeda menurut engine, versi, dan kondisi database; hasil ini tidak dijalankan ulang untuk pembaruan dokumentasi ini.
 
 #### **Format MySQL / MariaDB:**
 
@@ -101,19 +113,19 @@ $userCount = Cache::remember('dashboard.user_count', 3600, fn () => User::count(
 $myCourseCount = Cache::remember("dashboard.user_{$user->id}_enrolled_courses_count", 600, fn () => ...);
 ```
 
-### 2. Strategi Invalidasi Cache Otomatis:
-* **Lifecycle Hooks (`booted()`):** Model `Course` dan `User` menggunakan event `saved` dan `deleted` untuk otomatis memanggil `DashboardController::invalidateGlobalStats()`. Ini menjamin cache selalu terhapus saat ada perubahan data di web, API, atau seeder.
+### 2. Strategi Invalidasi Cache:
+* **Cache statistik global:** Model `Course` dan `User` memanggil `DashboardController::invalidateGlobalStats()` dari event `saved` dan `deleted`. Hook ini menghapus cache total course dan total pengguna ketika model tersebut disimpan atau dihapus.
 * **`DashboardController::invalidateGlobalStats()`**: Membersihkan cache `'dashboard.course_count'` dan `'dashboard.user_count'` saat ada mata kuliah baru dibuat/dihapus atau akun pengguna baru didaftarkan.
-* **`DashboardController::invalidateUserStats(User $user)`**: Membersihkan cache personal mata kuliah user tertentu ketika terjadi penambahan atau pencabutan pendaftaran kelas (*enrollment*).
+* **Cache statistik personal:** `DashboardController::invalidateUserStats(User $user)` tersedia untuk menghapus cache jumlah course yang diajar atau diikuti oleh seorang pengguna. Namun, pemanggil fungsi ini tidak ditemukan pada kode yang diperiksa. Proses pendaftaran mahasiswa menggunakan `attach` atau `syncWithPivotValues` dan tidak terlihat memanggil fungsi tersebut. Jadi, dokumentasi ini tidak dapat menyatakan bahwa cache personal otomatis dibersihkan saat enrollment berubah; nilainya dapat tetap tersimpan sampai TTL 10 menit berakhir.
 
 ---
 
-## 6. Verifikasi Bebas `env()` di Seluruh Kode Aplikasi (BUILD 7)
+## 6. Verifikasi Bebas `env()` di Kode Aplikasi (BUILD 7)
 
-Telah dilakukan audit menyeluruh pada seluruh berkas di direktori `app/`, `routes/`, `resources/views/`, dan `tests/` untuk memastikan tidak ada pemanggilan fungsi pembantu `env()` secara langsung di luar folder `config/`.
+Test `Milestone4BuildTest::test_env_helper_is_not_called_outside_config_directory` hanya memindai berkas PHP di `app/`, `routes/`, dan `resources/views/`; test tersebut tidak memindai direktori `tests/`. Dalam pencarian manual repository untuk audit ini, tidak ditemukan pemanggilan aktual helper `env()` di `tests/`; kecocokan teks yang ditemukan berada pada komentar dan pesan test.
 
-* **Hasil Audit:** **0 pemanggilan `env()` di luar direktori `config/` (100% Bersih).**
-* Seluruh konfigurasi diakses secara resmi menggunakan pembantu `config('app.name')`, `config('database.default')`, dll.
+* **Hasil pemeriksaan:** Test otomatis memeriksa tiga direktori di atas. Pencarian manual juga tidak menemukan pemanggilan aktual `env()` di `tests/`; hasil manual ini dibedakan dari cakupan test otomatis.
+* Konfigurasi aplikasi diakses menggunakan pembantu `config('app.name')`, `config('database.default')`, dan lainnya.
 * **Status `php artisan config:cache`:** Aman dijalankan di lingkungan produksi tanpa risiko variabel konfigurasi mengembalikan nilai `NULL`.
 
 ---
@@ -123,7 +135,7 @@ Telah dilakukan audit menyeluruh pada seluruh berkas di direktori `app/`, `route
 Tidak semua data di aplikasi boleh di-cache. Bagian berikut **sengaja tidak di-cache** demi menjaga integritas data dan pengalaman pengguna (*user experience*):
 
 1. **Kotak Masuk Notifikasi & Badge Lonceng (`notifications.unread_count`):**
-   * *Alasan:* Notifikasi bersifat dinamis dan real-time. Jika di-cache, mahasiswa tidak akan langsung tahu saat ada tugas baru atau nilai baru yang baru saja dirilis dosen.
+   * *Alasan:* Data notifikasi bersifat dinamis dan tidak di-cache agar tidak menampilkan data basi akibat cache. Namun, waktu notifikasi tersedia tetap bergantung pada pemrosesan queue worker; sistem tidak menjamin notifikasi muncul seketika saat event terjadi.
 2. **Status Pengumpulan Tugas & Nilai Mahasiswa (`submissions`, `grades`):**
    * *Alasan:* Berhubungan langsung dengan tenggat waktu (*deadline*) dan transparansi akademik. Menampilkan data nilai basi akibat cache berpotensi merugikan mahasiswa dan menimbulkan sengketa keterlambatan pengumpulan.
 3. **Pesan Kilat (*Flash Message*) dan Error Validasi Form:**
@@ -136,5 +148,5 @@ Tidak semua data di aplikasi boleh di-cache. Bagian berikut **sengaja tidak di-c
 ## 8. Verifikasi Final Minggu 15
 
 * **Audit `env()`:** Tetap **0 pemanggilan `env()`** di luar direktori `config/`.
-* **Konfigurasi Timezone & Locale:** `config/app.php` dan `.env.example` terpasang `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id`.
-* **Regresi & Kualitas Kode:** Seluruh automated test pada `php artisan test` lulus beserta pipeline CI di `.github/workflows/ci.yml`.
+* **Konfigurasi Timezone & Locale:** Default pada `.env.example` adalah `APP_TIMEZONE=Asia/Makassar`, dan nilai fallback di `config/app.php` juga `Asia/Makassar`. Locale default aplikasi adalah `id`.
+* **Regresi & Kualitas Kode:** Workflow CI di `.github/workflows/ci.yml` dikonfigurasi untuk menjalankan `php artisan test`. Status keberhasilan run terbaru tidak dinyatakan di sini.

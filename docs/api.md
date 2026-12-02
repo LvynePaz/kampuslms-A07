@@ -8,7 +8,7 @@ Dokumen ini mendefinisikan kontrak seluruh endpoint **REST API `/api/v1`** pada 
 
 - **Base URL:**
   - Lokal: `http://localhost:8000/api/v1`
-  - Produksi: `https://kampuslms-kelompok-a07-production.up.railway.app/api/v1`
+  - URL Railway yang tercatat/pernah digunakan: `https://kampuslms-kelompok-a07-production.up.railway.app/api/v1` (status produksi dan keterjangkauannya saat ini belum diverifikasi)
 - **Format Data:**
   - Umum: `Accept: application/json` dan `Content-Type: application/json`
   - Unggah berkas tugas: `Accept: application/json` dan `Content-Type: multipart/form-data`
@@ -53,9 +53,28 @@ Seluruh endpoint resource menggunakan pembungkus `App\Support\ApiResponse`:
 | `403 Forbidden` | Terautentikasi, tetapi role/Policy menolak akses ke resource | `{"message": "Anda tidak memiliki akses ke sumber daya ini."}` |
 | `404 Not Found` | Resource dengan `id` terkait tidak ditemukan (termasuk proteksi IDOR notifikasi) | `{"message": "No query results for model [...] ..."}` |
 | `409 Conflict` | Konflik data bisnis (mis. mahasiswa sudah pernah mengumpulkan tugas lewat API) | `{"message": "Pengumpulan untuk tugas ini sudah ada."}` |
-| `419 Page Expired` | Ketidakcocokan token sesi/CSRF pada permintaan JSON | `{"message": "CSRF token mismatch."}` |
-| `422 Unprocessable Content` | Validasi input gagal atau pengumpulan melewati tenggat dengan `allow_late = false` | `{"message": "Data yang diberikan tidak valid.", "errors": {"field": ["..."]}}` |
+| `419 Page Expired` | `bootstrap/app.php` menyediakan handler JSON untuk `TokenMismatchException`, tetapi route API yang diperiksa tidak tampak menggunakan middleware CSRF; karena itu, ini bukan respons umum endpoint API. | `{"message": "CSRF token mismatch."}` jika handler tersebut menerima exception |
+| `422 Unprocessable Content` | Validasi input gagal, atau pengumpulan ditolak karena melewati tenggat saat `allow_late = false` | Bentuk respons bergantung pada penyebabnya; lihat contoh di bawah |
 | `429 Too Many Requests` | Melebihi batas `throttle:login` (5/menit) atau `throttle:api` (60/menit) | `{"message": "Too Many Attempts."}` |
+
+Untuk kegagalan validasi biasa, respons berisi `message` dan `errors`. Contoh struktur:
+
+```json
+{
+  "message": "Data yang diberikan tidak valid.",
+  "errors": {
+    "field": ["Pesan validasi."]
+  }
+}
+```
+
+Penolakan pengumpulan tugas karena tenggat sudah lewat dan `allow_late = false` dikembalikan langsung oleh endpoint pengumpulan. Respons ini berisi `message` saja, tanpa `errors`:
+
+```json
+{
+  "message": "Batas waktu pengumpulan tugas telah berakhir dan tugas ini tidak menerima pengumpulan terlambat."
+}
+```
 
 ## 3. Ringkasan Endpoint `/api/v1`
 
@@ -110,7 +129,15 @@ Mengautentikasi pengguna dan menerbitkan Sanctum personal access token.
   }
   ```
 - **Error:**
-  - `422`: Kredensial salah (`"errors": {"email": ["Kredensial yang diberikan tidak cocok dengan data kami."]}`) atau format email/password tidak valid.
+  - `422`: Kredensial salah atau format email/password tidak valid. Untuk kredensial salah, respons validasi memiliki bentuk:
+    ```json
+    {
+      "message": "Data yang diberikan tidak valid.",
+      "errors": {
+        "email": ["Kredensial yang diberikan tidak cocok dengan data kami."]
+      }
+    }
+    ```
   - `429`: Melebihi 5 percobaan per menit.
 
 #### 2) `POST /api/v1/auth/logout`
