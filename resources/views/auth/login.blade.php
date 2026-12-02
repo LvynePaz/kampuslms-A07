@@ -128,7 +128,7 @@
 
             <div style="margin-bottom: 1.5rem;">
                 <h1 style="font-size: 1.5rem; font-weight: 800; color: #162d22; margin: 0 0 4px 0; letter-spacing: -0.3px;">
-                    Hai, selamat datang kembali
+                    Halo, selamat datang
                 </h1>
                 <p style="font-size: 0.86rem; color: #62766c; margin: 0;">
                     Masuk untuk mengakses materi, pengumpulan tugas, dan nilai.

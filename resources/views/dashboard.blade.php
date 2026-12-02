@@ -30,7 +30,7 @@
             position: relative;
             background: linear-gradient(135deg, #20382d 0%, #29473a 50%, #36594a 100%);
             border-radius: 20px;
-            padding: 3rem 2.5rem;
+            padding: 2.15rem 2.5rem;
             margin-bottom: 2rem;
             color: #ffffff;
             overflow: hidden;
@@ -65,7 +65,7 @@
         .hero-content {
             position: relative;
             z-index: 1;
-            max-width: 720px;
+            max-width: 960px;
         }
 
         .hero-badge {
@@ -439,28 +439,86 @@
 
         @media (max-width: 700px) {
             .hero-banner {
-                padding: 1.5rem 1.25rem;
-                border-radius: 16px;
-                margin-bottom: 1.25rem;
+                padding: 1.1rem 0.95rem;
+                border-radius: 14px;
+                margin-bottom: 0.95rem;
+            }
+
+            .hero-badge {
+                font-size: 0.68rem;
+                padding: 3px 9px;
+                margin-bottom: 0.7rem;
+                white-space: nowrap;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             .hero-title {
-                font-size: 1.45rem;
+                font-size: clamp(0.98rem, 4.2vw, 1.18rem);
+                line-height: 1.25;
+                margin-bottom: 0.45rem;
+                letter-spacing: -0.3px;
             }
 
             .hero-desc {
-                font-size: 0.92rem;
-                margin-bottom: 1.15rem;
+                font-size: 0.8rem;
+                line-height: 1.45;
+                margin-bottom: 0.8rem;
+            }
+
+            .hero-meta {
+                font-size: 0.72rem;
+                gap: 0.5rem;
             }
 
             .bento-grid {
-                grid-template-columns: 1fr;
-                gap: 0.9rem;
-                margin-bottom: 1.25rem;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.7rem;
+                margin-bottom: 1rem;
             }
 
             .bento-card {
-                padding: 1.15rem;
+                padding: 0.85rem;
+                border-radius: 12px;
+            }
+
+            .bento-header {
+                margin-bottom: 0.65rem;
+                gap: 0.4rem;
+            }
+
+            .icon-bubble {
+                width: 34px;
+                height: 34px;
+                border-radius: 9px;
+            }
+
+            .icon-bubble svg {
+                width: 17px;
+                height: 17px;
+            }
+
+            .card-pill-tag {
+                font-size: 0.65rem;
+                padding: 2px 7px;
+            }
+
+            .bento-body {
+                margin-bottom: 0.75rem;
+            }
+
+            .stat-value {
+                font-size: 1.45rem;
+            }
+
+            .stat-name {
+                font-size: 0.8rem;
+            }
+
+            .stat-subtext {
+                font-size: 0.7rem;
+                line-height: 1.35;
             }
         }
     </style>
@@ -475,10 +533,19 @@
                 <span>Semester Ganjil 2026/2027 · Institut Teknologi Kalimantan</span>
             </div>
 
-            <h1 class="hero-title">Selamat Datang di KampusLMS</h1>
+            <h1 class="hero-title">Portal Pembelajaran Terpadu Digital</h1>
 
             <p class="hero-desc">
-                Portal pembelajaran terpadu untuk perkuliahan Pemrograman Web. Dikelola secara kolaboratif oleh <strong>Kelompok A07</strong> untuk pengalaman belajar yang jernih, tenang, dan terstruktur.
+                @auth
+                    @if (session('returning_user'))
+                        Hi <strong>{{ auth()->user()->name }}</strong>, selamat datang kembali di KampusLMS.
+                    @else
+                        Selamat datang, <strong>{{ auth()->user()->name }}</strong> di KampusLMS.
+                    @endif
+                @else
+                    Selamat datang di KampusLMS.
+                @endauth
+                Dikelola secara kolaboratif oleh <strong>Kelompok A07</strong>.
             </p>
 
             <div class="hero-meta">

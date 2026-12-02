@@ -26,7 +26,15 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $user = $request->user();
+        $isReturningUser = $user?->last_login_at !== null;
+
         $request->session()->regenerate();
+        $request->session()->put('returning_user', $isReturningUser);
+
+        if ($user) {
+            $user->forceFill(['last_login_at' => now()])->saveQuietly();
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

@@ -15,6 +15,7 @@
         .user-form-button { border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 700; padding: .7rem 1rem; text-decoration: none; }
         .user-form-button.primary { background: #2d4a3e; color: #fff; }
         .user-form-button.secondary { background: #e8f1ec; color: #2d4a3e; }
+        @media (max-width: 640px) { .user-form-heading h1 { font-size: 1.3rem; } .user-form-heading p { font-size: .82rem; } .user-form-body, .user-form-card-head { padding: 1rem; } }
     </style>
 
     <div class="user-form-wrap">

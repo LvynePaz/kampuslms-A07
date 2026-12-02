@@ -189,6 +189,92 @@
             background: #22382f;
             transform: translateY(-1px);
         }
+
+        @media (max-width: 640px) {
+            .about-hero {
+                padding: 1.35rem 1rem;
+                margin-bottom: 1.25rem;
+                border-radius: 14px;
+            }
+
+            .about-hero-badge {
+                font-size: 0.7rem;
+                padding: 3px 10px;
+                margin-bottom: 0.7rem;
+            }
+
+            .about-hero h1 {
+                font-size: 1.25rem;
+                line-height: 1.25;
+            }
+
+            .about-hero p {
+                font-size: 0.8rem;
+                line-height: 1.45;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.7rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .member-card {
+                padding: 1rem 0.75rem;
+                border-radius: 14px;
+            }
+
+            .avatar-container {
+                width: 48px;
+                height: 48px;
+                font-size: 1rem;
+                margin-bottom: 0.7rem;
+            }
+
+            .member-name {
+                font-size: 0.84rem;
+                line-height: 1.3;
+            }
+
+            .member-nim-badge {
+                font-size: 0.7rem;
+                padding: 2px 8px;
+                margin-bottom: 0.5rem;
+            }
+
+            .member-role {
+                font-size: 0.7rem;
+            }
+
+            .about-footer-card {
+                padding: 1rem;
+                border-radius: 14px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.85rem;
+            }
+
+            .footer-card-icon {
+                width: 34px;
+                height: 34px;
+                flex-shrink: 0;
+            }
+
+            .footer-card-text h4 {
+                font-size: 0.84rem;
+            }
+
+            .footer-card-text p {
+                font-size: 0.74rem;
+            }
+
+            .btn-back-dash {
+                width: 100%;
+                justify-content: center;
+                font-size: 0.8rem;
+                padding: 8px 12px;
+            }
+        }
     </style>
 
     <div class="about-hero">
