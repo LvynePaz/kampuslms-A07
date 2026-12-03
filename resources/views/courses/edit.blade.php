@@ -2,6 +2,7 @@
 
     <style>
         .page-header {
+            display: block;
             margin-bottom: 2rem;
         }
 
@@ -24,7 +25,7 @@
             box-shadow: 0 4px 20px -2px rgba(35, 62, 49, 0.05), 0 2px 6px -1px rgba(35, 62, 49, 0.02);
             border: 1px solid rgba(45, 74, 62, 0.08);
             padding: 2.25rem;
-            max-width: 800px;
+            width: 100%;
         }
 
         .form-group {

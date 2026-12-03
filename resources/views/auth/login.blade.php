@@ -221,16 +221,6 @@
                     @endif
                 </div>
             </form>
-
-            {{-- Link Kembali ke Beranda --}}
-            <div style="text-align: center; margin-top: 1.25rem;">
-                <a href="{{ url('/') }}" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; color: #205c48; text-decoration: none; font-weight: 600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M15 19l-7-7 7-7" />
-                    </svg>
-                    <span>Kembali ke Halaman Depan</span>
-                </a>
-            </div>
         </div>
 
     </div>

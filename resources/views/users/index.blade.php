@@ -47,13 +47,13 @@
             <span>{{ $users->total() }} akun</span>
         </div>
 
-        <table class="{{ $users->isEmpty() ? 'is-empty' : '' }}">
+        <table class="{{ $users->isEmpty() ? 'is-empty' : '' }}" style="table-layout: fixed;">
             <thead>
                 <tr>
-                    <th>Pengguna</th>
-                    <th>Role</th>
-                    <th>NIM / NIP</th>
-                    <th>Aksi</th>
+                    <th style="width: 40%;">Pengguna</th>
+                    <th style="width: 15%;">Role</th>
+                    <th style="width: 18%;">NIM / NIP</th>
+                    <th style="width: 27%;">Aksi</th>
                 </tr>
             </thead>
 

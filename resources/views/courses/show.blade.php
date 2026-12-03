@@ -680,8 +680,29 @@
                 </div>
 
                 {{-- Daftar Mahasiswa --}}
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.9rem;">
                     <div class="section-title" style="margin-bottom: 0;">Mahasiswa Terdaftar ({{ $course->students->count() }})</div>
+
+                    @if ($currentUserRole === 'dosen')
+                        @if (isset($availableStudents) && $availableStudents->isNotEmpty())
+                            <form action="{{ route('dosen.courses.students.store', $course) }}" method="POST" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                @csrf
+                                <select name="student_id" required style="padding: 7px 10px; border: 1px solid rgba(45, 74, 62, 0.25); border-radius: 8px; font-size: 0.82rem; background: #fbfcfa; max-width: 260px;">
+                                    <option value="">-- Pilih mahasiswa untuk ditambahkan --</option>
+                                    @foreach ($availableStudents as $candidate)
+                                        <option value="{{ $candidate->id }}">
+                                            {{ $candidate->name }} ({{ $candidate->nim_nip ?? $candidate->email }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" style="padding: 7px 14px; background: #2d4a3e; color: #ffffff; border: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                                    + Tambah Mahasiswa
+                                </button>
+                            </form>
+                        @else
+                            <span style="font-size: 0.8rem; color: #647a6e;">Seluruh mahasiswa sudah terdaftar di kelas ini.</span>
+                        @endif
+                    @endif
                 </div>
 
                 @if ($course->students->isEmpty())
@@ -698,6 +719,9 @@
                                     <th style="white-space: nowrap; width: 150px;">NIM</th>
                                     <th style="min-width: 200px;">Email</th>
                                     <th style="white-space: nowrap; width: 140px; text-align: center;">Status Terdaftar</th>
+                                    @if ($currentUserRole === 'dosen')
+                                        <th style="white-space: nowrap; width: 120px; text-align: right;">Aksi</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody>
@@ -719,6 +743,17 @@
                                                 Aktif
                                             </span>
                                         </td>
+                                        @if ($currentUserRole === 'dosen')
+                                            <td style="white-space: nowrap; text-align: right;">
+                                                <form action="{{ route('dosen.courses.students.destroy', [$course, $std]) }}" method="POST" onsubmit="return confirm('Keluarkan mahasiswa ini dari mata kuliah?')" style="display: inline;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" style="padding: 4px 10px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">
+                                                        Keluarkan
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        @endif
                                     </tr>
                                 @endforeach
                             </tbody>

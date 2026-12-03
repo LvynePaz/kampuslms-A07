@@ -1,25 +1,187 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <style>
+        .split-card {
+            width: 100%;
+            max-width: 960px;
+            background: #ffffff;
+            border-radius: 22px;
+            box-shadow: 0 20px 48px -10px rgba(25, 45, 35, 0.14), 0 4px 12px rgba(25, 45, 35, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: row;
+            border: 1px solid rgba(45, 74, 62, 0.12);
+            margin: 0 auto;
+        }
+
+        .split-visual {
+            width: 48%;
+            position: relative;
+            background:
+                linear-gradient(180deg, rgba(240, 246, 252, 0.92) 0%, rgba(240, 246, 252, 0.65) 35%, rgba(22, 45, 35, 0.85) 100%),
+                url('{{ asset('images/itk-anime.jpg') }}') center center / cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2.25rem 2rem 1.5rem;
+            overflow: hidden;
+        }
+
+        .split-form {
+            width: 52%;
+            padding: 2.75rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        .mascot-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mascot-image {
+            max-height: 290px;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            flex: 0 0 auto;
+            filter: drop-shadow(0 14px 22px rgba(10, 30, 20, 0.38));
+            transition: transform 0.25s ease;
+        }
+
+        .mascot-image:hover {
+            transform: scale(1.03);
+        }
+
+        @media (max-width: 859px) {
+            .split-card {
+                flex-direction: column;
+                max-width: 480px;
+            }
+
+            .split-visual {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 1rem 1rem 0.75rem;
+                min-height: 0;
+            }
+
+            .split-form {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 2rem 1.5rem;
+            }
+
+            .mascot-container {
+                margin-top: 0.4rem;
+                margin-bottom: 0;
+            }
+
+            .mascot-image {
+                max-height: 125px;
+            }
+        }
+    </style>
+
+    <div class="split-card">
+        {{-- SISI KIRI: Visual Kampus ITK & Maskot Karakter --}}
+        <div class="split-visual">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(32, 92, 72, 0.14); padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: #143527; margin-bottom: 0.85rem; border: 1px solid rgba(32, 92, 72, 0.22); backdrop-filter: blur(4px);">
+                    <span>Institut Teknologi Kalimantan &middot; KampusLMS A07</span>
+                </div>
+            </div>
+
+            <div class="mascot-container">
+                <img src="{{ asset('images/mascot.png') }}"
+                     alt="Maskot Mahasiswa ITK"
+                     class="mascot-image">
+            </div>
+        </div>
+
+        {{-- SISI KANAN: Form Lupa Kata Sandi --}}
+        <div class="split-form">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #205c48; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 10px rgba(32, 92, 72, 0.25);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size: 1.25rem; font-weight: 800; color: #162d22; letter-spacing: -0.4px; line-height: 1.1;">
+                        KampusLMS
+                        <span style="font-size: 0.7rem; font-weight: 700; background: #e8f1ec; color: #205c48; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(32, 92, 72, 0.2); vertical-align: middle;">
+                            A07
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <h1 style="font-size: 1.5rem; font-weight: 800; color: #162d22; margin: 0 0 4px 0; letter-spacing: -0.3px;">
+                    Lupa kata sandi?
+                </h1>
+                <p style="font-size: 0.86rem; color: #62766c; margin: 0; line-height: 1.5;">
+                    Masukkan alamat email akun Anda, kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
+                </p>
+            </div>
+
+            @if (session('status'))
+                <div style="background: #eef7f2; border: 1px solid #bce1ce; color: #1b5330; padding: 9px 12px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 1.15rem;">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 9px 12px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 1.15rem;">
+                    <ul style="margin: 0; padding-left: 1.1rem;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('password.email') }}" style="display: flex; flex-direction: column; gap: 1rem;">
+                @csrf
+
+                <div>
+                    <label for="email" style="display: block; font-size: 0.82rem; font-weight: 600; color: #243c32; margin-bottom: 6px;">
+                        Email Akun
+                    </label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        autofocus
+                        placeholder="Contoh: email@kampuslms.test"
+                        style="width: 100%; padding: 11px 14px; border: 1px solid #cbd8ce; border-radius: 10px; font-size: 0.9rem; color: #162d22; background: #fbfcfa; outline: none;"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    style="width: 100%; padding: 11px 16px; background: #205c48; color: #ffffff; border: none; border-radius: 10px; font-size: 0.92rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(32, 92, 72, 0.2);"
+                >
+                    Kirim Tautan Reset Kata Sandi
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.25rem;">
+                <a href="{{ route('login') }}" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: #205c48; text-decoration: none; font-weight: 600;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span>Kembali ke halaman masuk</span>
+                </a>
+            </div>
+        </div>
     </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
 </x-guest-layout>
