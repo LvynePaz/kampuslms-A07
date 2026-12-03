@@ -2,7 +2,7 @@
 
 **Proyek:** KampusLMS — Kelompok A07  
 **Mata Kuliah:** SI2514024 - Pemrograman Web (Semester 5)  
-**Tautan Aplikasi Live:** [KampusLMS](https://kampuslms-kelompok-a07-production.up.railway.app)
+**URL Railway:** [KampusLMS](https://kampuslms-kelompok-a07-production.up.railway.app)
 
 ---
 
@@ -19,21 +19,22 @@
 
 ## 2. Arsitektur Deployment & Spesifikasi Lingkungan Produksi
 
-Kelompok A07 menggunakan arsitektur container cloud berbasis **Railway.app** sesuai dengan panduan asisten dosen ([PANDUAN_DEPLOY_RAILWAY.md](https://github.com/ZakiZaidan/kampuslms/blob/main/docs/PANDUAN_DEPLOY_RAILWAY.md)).
+Catatan deployment sebelumnya menyebut penggunaan arsitektur container cloud berbasis **Railway.app**, sesuai panduan asisten dosen ([PANDUAN_DEPLOY_RAILWAY.md](https://github.com/ZakiZaidan/kampuslms/blob/main/docs/PANDUAN_DEPLOY_RAILWAY.md)). Repository berisi konfigurasi Docker, tetapi tidak membuktikan bahwa service Railway masih aktif atau bahwa konfigurasi produksi saat ini sama dengan catatan tersebut.
 
-Spesifikasi lingkungan yang digunakan berdasarkan konfigurasi repository dan dokumentasi deployment kelompok adalah sebagai berikut:
+Berikut konfigurasi image dan catatan lingkungan deployment. Informasi Railway di bawah ini merupakan catatan terdahulu atau konfigurasi yang pernah digunakan, bukan verifikasi lingkungan produksi saat ini:
 
-- **Platform Hosting:** Railway Cloud Platform (PaaS).
+- **Platform Hosting yang tercatat:** Railway Cloud Platform (PaaS); status service saat ini belum diverifikasi.
 - **Base Image Container:** `php:8.4-apache` berbasis Debian.
 - **Web Server:** Apache 2.4 dengan modul `mpm_prefork` dan `mod_rewrite` aktif.
 - **Document Root:** `/var/www/html/public`, sehingga file aplikasi dan konfigurasi di luar folder `public` tidak menjadi bagian dari document root.
 - **Bahasa & Runtime:** PHP 8.4 dengan ekstensi `pdo_mysql`, `mbstring`, `exif`, `pcntl`, `bcmath`, `gd`, dan `zip`.
-- **Basis Data:** MySQL melalui layanan Railway dengan koneksi internal menggunakan variable reference seperti `${{MySQL.MYSQLHOST}}`.
+- **Basis Data pada contoh konfigurasi:** MySQL dengan variable reference seperti `${{MySQL.MYSQLHOST}}`; database aktif dan koneksi produksi saat ini tidak dapat dipastikan dari repository.
 - **Pengelola Paket:** Composer dan NPM/Vite.
 - **Port Layanan:** Menggunakan port dinamis dari Railway melalui variabel `$PORT`, dengan nilai default `8080` pada Dockerfile.
-- **Sertifikat Keamanan:** Domain aplikasi menggunakan HTTPS melalui layanan Railway.
+- **HTTPS:** HTTPS tercantum pada URL deployment terdahulu; domain dan sertifikat aktif saat ini belum diverifikasi.
+- **Timezone default repository:** `.env.example` dan fallback di `config/app.php` menggunakan `Asia/Makassar`. Environment produksi dapat meng-override nilai default tersebut.
 
-Informasi seperti versi database yang aktif, spesifikasi CPU/RAM, konfigurasi volume, dan pengaturan layanan pada dashboard Railway mengikuti konfigurasi yang digunakan oleh pengelola deployment.
+Versi database aktif, spesifikasi CPU/RAM, konfigurasi persistent volume, status server, dan pengaturan dashboard Railway tidak dapat disimpulkan dari repository. Informasi tersebut perlu diperiksa pada layanan yang aktif.
 
 ---
 
@@ -94,6 +95,8 @@ CMD ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-
 
 Pada proses startup, aplikasi membersihkan cache konfigurasi, route, dan view, lalu mencoba menjalankan migrasi dan seeder (`|| true`), menyalakan background worker `queue:work` dalam loop restart otomatis (`--sleep=3 --tries=3 --memory=128`), dan menjalankan `apache2-foreground`. Karena migrasi/seeder memakai `|| true`, status eksekusinya tetap perlu dipantau melalui deployment logs Railway.
 
+Dockerfile menjalankan `COPY . .` dan tidak menjalankan proses build NPM/Vite. Aset hasil build yang sudah tersedia di repository, termasuk `public/build/manifest.json`, ikut disalin ke image. Jika aset frontend berubah, aset perlu dibangun sebelum image dibuat agar hasil terbaru tersedia di image.
+
 ### Langkah 2: Pembuatan Project Baru di Railway
 
 1. Masuk ke dashboard [Railway.app](https://railway.app) menggunakan akun GitHub.
@@ -117,6 +120,8 @@ Pada proses startup, aplikasi membersihkan cache konfigurasi, route, dan view, l
 ### Langkah 5: Konfigurasi Environment Variables di Railway
 
 Pada service aplikasi KampusLMS, konfigurasi environment variables dilakukan melalui tab **Variables** pada dashboard Railway.
+
+Default repository untuk timezone adalah `Asia/Makassar` pada `.env.example` dan fallback `config/app.php`. Nilai `Asia/Jakarta` pada contoh di bawah merupakan kemungkinan override environment produksi, bukan bukti bahwa nilai tersebut sedang dipakai pada Railway saat ini. Nilai aktual perlu diperiksa di dashboard Railway.
 
 Contoh nama variabel yang digunakan:
 
@@ -154,9 +159,11 @@ Nilai `APP_KEY` dan `DB_PASSWORD` merupakan informasi rahasia sehingga tidak dic
 4. Pastikan port layanan sesuai dengan konfigurasi aplikasi pada Dockerfile.
 5. Gunakan URL HTTPS untuk mengakses aplikasi.
 
-URL produksi KampusLMS yang digunakan kelompok:
+URL Railway yang dicatat sebelumnya:
 
 https://kampuslms-kelompok-a07-production.up.railway.app
+
+Status akses URL tersebut saat ini belum diperiksa ulang.
 
 ### Langkah 7: Verifikasi Migrasi dan Data Demo
 
@@ -235,11 +242,12 @@ Berdasarkan catatan pengerjaan deployment kelompok, terdapat beberapa kendala ya
 
 5. **Aset Frontend Vite Tidak Terbaca**
    - Gejala: Tampilan web tidak memiliki styling CSS yang seharusnya.
-   - Solusi: Menjalankan `npm run build` untuk menghasilkan aset frontend sebelum aplikasi dikemas ke dalam container, serta memastikan hasil build tersedia di direktori `public/build/`.
+   - Penanganan: Dockerfile menyalin aset yang sudah tersedia di repository ke image, tetapi tidak menjalankan NPM/Vite. Skrip `deploy.sh` menjalankan `npm ci` dan `npm run build`. Untuk build melalui Dockerfile, pastikan aset `public/build/` sudah dibangun sebelum image dibuat.
 
-6. **Unduh Submission oleh Dosen Menghasilkan 404 pada Container Ephemeral**
-   - Gejala: Saat container Railway mengalami redeploy/restart, berkas submission yang sebelumnya diunggah ke disk `local` tidak lagi tersedia di filesystem container baru sehingga unduhan menghasilkan `404`.
-   - Pemeriksaan & Status: Hal ini disebabkan penyimpanan lokal (`storage/app/private`) pada container tanpa *persistent volume* bersifat *ephemeral* saat container dibangun ulang. Pengujian di lokal dan test suite (`SubmissionSecurityTest`) memastikan penyimpanan dan otorisasi unduhan berjalan normal; untuk retensi lintas redeploy di produksi direkomendasikan memasang Railway Volume pada `/var/www/html/storage/app/private`.
+6. **Catatan Sebelumnya: Unduh Submission Menghasilkan 404 pada Container Ephemeral**
+   - Hasil yang pernah dicatat: Setelah container Railway di-redeploy atau di-restart, berkas submission pada disk `local` dilaporkan tidak tersedia sehingga unduhan menghasilkan `404`.
+   - Konteks: Catatan tersebut dikaitkan dengan penyimpanan lokal (`storage/app/private`) pada container tanpa *persistent volume*. Test lokal seperti `SubmissionSecurityTest` memeriksa penyimpanan dan otorisasi aplikasi, bukan retensi berkas di Railway.
+   - Tindak lanjut verifikasi: Kondisi storage dan keberadaan *persistent volume* di Railway saat ini belum dipastikan. Periksa kembali setelah deployment; volume pada `/var/www/html/storage/app/private` pernah direkomendasikan untuk retensi lintas redeploy.
 
 Catatan kendala di atas berasal dari dokumentasi dan proses pengerjaan sebelumnya. Hasil deployment terbaru tetap perlu diperiksa melalui Railway logs dan pengujian langsung pada aplikasi produksi.
 
@@ -283,15 +291,13 @@ Pengujian ulang melalui URL produksi masih diperlukan untuk memastikan perubahan
 
 ### 8.3 Catatan Pengujian Produksi
 
-Pada pengujian sebelumnya di Railway, fitur unduh submission oleh Dosen pernah menampilkan pesan `404 File tidak ditemukan` akibat filesystem container tanpa *persistent volume* yang bersifat *ephemeral* setelah container dibangun ulang/restart.
-
-Pengujian ulang pada aplikasi produksi diperlukan setiap kali selesai redeploy untuk memastikan berkas submission dan materi tetap tersedia apabila *persistent volume* digunakan.
+Catatan pengujian sebelumnya tentang unduhan submission yang menghasilkan `404` dan penyimpanan container ephemeral dijelaskan pada bagian 6. Catatan tersebut bukan hasil verifikasi kondisi Railway saat ini. Pengujian produksi setelah redeploy tetap diperlukan untuk memastikan berkas submission dan materi tersedia.
 
 ---
 
 ## 9. Ringkasan Pembaruan Final Minggu 15
 
-1. **Timezone & Bahasa Aplikasi:** `config/app.php` dan `.env.example` telah diseragamkan ke `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id`.
+1. **Timezone & Bahasa Aplikasi:** Default repository pada `.env.example` dan fallback `config/app.php` adalah `Asia/Makassar`, dengan locale `id`. Environment produksi Railway dapat memakai override; nilai yang aktif perlu diperiksa langsung di dashboard.
 2. **Halaman Error Kustom Produksi:** Halaman `403`, `404`, `419`, dan `500` telah diseragamkan melalui `resources/views/errors/_page.blade.php` bebas query database.
-3. **Antrean Worker Resilien:** `Dockerfile` menjalankan loop `php artisan queue:work --sleep=3 --tries=3 --memory=128` agar notifikasi tugas dan nilai tetap berjalan otomatis di latar belakang, sementara penghapusan `EventServiceProvider` mencegah pengiriman notifikasi ganda.
-4. **CI & Pengujian Otomatis:** Pipeline `.github/workflows/ci.yml` menjalankan `php artisan test` secara otomatis pada setiap push/PR.
+3. **Antrean Worker:** `Dockerfile` menjalankan loop worker `php artisan queue:work --sleep=3 --tries=3 --memory=128`. Ini membuktikan worker dicoba dijalankan oleh startup Docker, bukan bahwa queue produksi selalu berhasil diproses. `NotificationEventIntegrationTest` memeriksa tidak terjadinya duplikasi pada skenario publikasi tugas dan pemberian nilai yang diuji; test tersebut tidak membuktikan penyebab historisnya.
+4. **CI & Pengujian Otomatis:** Workflow `.github/workflows/ci.yml` menjalankan `php artisan test` pada event `push` dan `pull_request` yang ditargetkan ke branch `main` atau `develop`, bukan semua branch. Status keberhasilan run terbaru tidak dinyatakan di sini.
