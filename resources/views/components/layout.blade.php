@@ -446,10 +446,11 @@
 
         .pagination-nav {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
         }
 
         .pagination-info {
@@ -460,6 +461,8 @@
         .pagination-controls {
             display: flex;
             align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
             gap: 6px;
         }
 
@@ -795,6 +798,12 @@
             .monitoring-table-wrap {
                 overflow-x: auto;
                 -webkit-overflow-scrolling: touch;
+            }
+
+            .table-header,
+            .pagination-wrapper {
+                position: sticky;
+                left: 0;
             }
 
             table:not(.is-empty) {

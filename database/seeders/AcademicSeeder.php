@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Http\Controllers\DashboardController;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
@@ -15,6 +16,8 @@ class AcademicSeeder extends Seeder
 {
     public function run(): void
     {
+        $passwordHash = Hash::make('password');
+
         // 1. Dosen
         $dosenDemo = User::where('email', 'dosen@kampuslms.test')->first();
 
@@ -109,13 +112,31 @@ class AcademicSeeder extends Seeder
 
             $student = User::firstOrNew(['email' => $email]);
             $student->name = $name;
-            $student->password = Hash::make('password');
+            $student->password = $passwordHash;
             $student->role = 'mahasiswa';
             $student->nim_nip = $nim;
             $student->email_verified_at = now();
             $student->save();
             $students[] = $student;
         }
+
+        // Tambah 70 mahasiswa lagi agar total Users > 100
+        $extraUsers = [];
+        $now = now();
+        for ($i = 31; $i <= 100; $i++) {
+            $pad = str_pad((string) $i, 3, '0', STR_PAD_LEFT);
+            $extraUsers[] = [
+                'name' => 'Mahasiswa Angkatan '.$pad,
+                'email' => 'mhs'.$pad.'@kampuslms.test',
+                'password' => $passwordHash,
+                'role' => 'mahasiswa',
+                'nim_nip' => '10241'.$pad,
+                'email_verified_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        User::insertOrIgnore($extraUsers);
 
         // 3. Mata Kuliah (Sesuai Jadwal Kuliah)
         $coursesData = [
@@ -312,7 +333,7 @@ class AcademicSeeder extends Seeder
             // Di tugas aktif (Tugas 2), 7-10 mahasiswa submit duluan
             // Total dari 12 tugas: minimal > 100 submission
             $isPast = $assignment->due_at->isPast();
-            $submitCount = $isPast ? rand(10, 14) : rand(7, 10);
+            $submitCount = $isPast ? 20 : 12;
 
             $submitters = $enrolledStudents->take($submitCount);
 
@@ -338,8 +359,8 @@ class AcademicSeeder extends Seeder
 
                 $totalSubmissions++;
 
-                // Sekitar 60% submission dinilai (terutama yang tugas lewat deadline)
-                if ($isPast && rand(1, 10) <= 7) {
+                // Pastikan > 100 nilai terbuat (~70% submission dinilai)
+                if ($isPast || rand(1, 10) <= 5) {
                     Grade::updateOrCreate(
                         ['submission_id' => $submission->id],
                         [
@@ -353,5 +374,59 @@ class AcademicSeeder extends Seeder
                 }
             }
         }
+
+        // 8. Tambahan mata kuliah, materi, dan tugas agar masing-masing > 100 baris
+        $extraCourses = [];
+        for ($i = 1; $i <= 95; $i++) {
+            $code = 'SI2514'.str_pad((string) (100 + $i), 3, '0', STR_PAD_LEFT);
+            $lecturer = $lecturers[$i % count($lecturers)];
+            $extraCourses[] = [
+                'code' => $code,
+                'name' => 'Mata Kuliah Pilihan Sistem Informasi '.$i,
+                'description' => 'Mata kuliah pendukung kurikulum program studi Sistem Informasi.',
+                'sks' => ($i % 2 === 0) ? 2 : 3,
+                'lecturer_id' => $lecturer->id,
+                'status' => 'active',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        Course::insertOrIgnore($extraCourses);
+
+        $seededExtraCourses = Course::where('code', 'like', 'SI25141%')->get(['id', 'code', 'name', 'lecturer_id']);
+        $extraMaterials = [];
+        $extraAssignments = [];
+        foreach ($seededExtraCourses as $extraCourse) {
+            $extraMaterials[] = [
+                'course_id' => $extraCourse->id,
+                'uploaded_by' => $extraCourse->lecturer_id,
+                'title' => 'Modul Pengantar '.$extraCourse->name,
+                'description' => 'Materi pengantar perkuliahan.',
+                'type' => 'link',
+                'external_url' => 'https://kampuslms.test/materials/'.strtolower($extraCourse->code),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            $extraAssignments[] = [
+                'course_id' => $extraCourse->id,
+                'created_by' => $extraCourse->lecturer_id,
+                'title' => 'Tugas Evaluasi '.$extraCourse->code,
+                'instructions' => 'Kumpulkan ringkasan materi perkuliahan.',
+                'due_at' => $now->copy()->addDays(14),
+                'max_score' => 100,
+                'allow_late' => true,
+                'status' => 'published',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        if ($extraMaterials !== [] && Material::count() < 101) {
+            Material::insert($extraMaterials);
+        }
+        if ($extraAssignments !== [] && Assignment::count() < 101) {
+            Assignment::insert($extraAssignments);
+        }
+
+        DashboardController::invalidateGlobalStats();
     }
 }

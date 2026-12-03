@@ -49,6 +49,10 @@ Route::prefix('dosen')->name('dosen.')->middleware('role:dosen')->group(function
         ->name('courses.grades.export');
     Route::post('assignments/{assignment}/grades/import', [GradeController::class, 'importAssignmentGrades'])
         ->name('assignments.grades.import');
+    Route::post('courses/{course}/students', [CourseController::class, 'enrollStudent'])
+        ->name('courses.students.store');
+    Route::delete('courses/{course}/students/{student}', [CourseController::class, 'removeStudent'])
+        ->name('courses.students.destroy');
 });
 
 Route::prefix('mahasiswa')->name('mahasiswa.')->middleware('role:mahasiswa')->group(function () {

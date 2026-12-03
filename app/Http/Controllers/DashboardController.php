@@ -20,10 +20,7 @@ class DashboardController extends Controller
      */
     private const USER_CACHE_TTL = 600;
 
-    /**
-     * Tampilkan halaman dashboard utama dengan implementasi Cache::remember.
-     * Butir BUILD 6 Minggu 11: Optimasi query dashboard & strategi invalidasi cache.
-     */
+    
     public function index(Request $request): View
     {
         $user = $request->user();

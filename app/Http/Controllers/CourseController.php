@@ -10,6 +10,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
@@ -104,8 +105,15 @@ class CourseController extends Controller
         ]);
         $routePrefix = explode('.', request()->route()->getName())[0].'.';
         $userRole = $user?->role ?? 'admin';
+        $availableStudents = $userRole === 'dosen'
+            ? User::where('role', 'mahasiswa')
+                ->whereNotIn('id', $course->students->pluck('id'))
+                ->select('id', 'name', 'nim_nip', 'email')
+                ->orderBy('name')
+                ->get()
+            : collect();
 
-        return view('courses.show', compact('course', 'routePrefix', 'userRole'));
+        return view('courses.show', compact('course', 'routePrefix', 'userRole', 'availableStudents'));
     }
 
     // Menampilkan form edit mata kuliah
@@ -154,5 +162,43 @@ class CourseController extends Controller
         return redirect()
             ->route('admin.courses.index')
             ->with('success', 'Mata kuliah berhasil dihapus.');
+    }
+
+    // Dosen menambahkan mahasiswa ke mata kuliah yang diampu
+    public function enrollStudent(Request $request, Course $course)
+    {
+        Gate::authorize('update', $course);
+
+        $validated = $request->validate([
+            'student_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'mahasiswa')],
+        ], [
+            'student_id.required' => 'Pilih mahasiswa yang akan ditambahkan.',
+            'student_id.exists' => 'Mahasiswa yang dipilih tidak valid.',
+        ]);
+
+        $course->students()->syncWithoutDetaching([
+            $validated['student_id'] => ['enrolled_at' => now()],
+        ]);
+
+        if ($student = User::find($validated['student_id'])) {
+            DashboardController::invalidateUserStats($student);
+        }
+
+        return redirect()
+            ->to(route('dosen.courses.show', $course).'#peserta')
+            ->with('success', 'Mahasiswa berhasil ditambahkan ke mata kuliah.');
+    }
+
+    // Dosen mengeluarkan mahasiswa dari mata kuliah yang diampu
+    public function removeStudent(Course $course, User $student)
+    {
+        Gate::authorize('update', $course);
+
+        $course->students()->detach($student->id);
+        DashboardController::invalidateUserStats($student);
+
+        return redirect()
+            ->to(route('dosen.courses.show', $course).'#peserta')
+            ->with('success', 'Mahasiswa berhasil dikeluarkan dari mata kuliah.');
     }
 }
